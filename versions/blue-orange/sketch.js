@@ -1,0 +1,241 @@
+let world;
+let ingredients = [];
+let leftPaw;
+let rightPaw;
+let mess = 0;
+let pawsVisible = true;
+let currentView = "workbench";
+
+// 0 = collecting ingredients, 1 = mixing, 2 = finished.
+let recipeStep = 0;
+
+async function setup() {
+  noCanvas();
+  await prepareIngredientAssets();
+  world = new AFrameP5.World("VRScene");
+  world.setFlying(false);
+  world.setWASDAcceleration(12);
+  world.setClickOnRelease(true);
+  world.setControllerModels(false);
+  world.setControllerPointer({ visible: false });
+  createKitchenLighting();
+
+  createKitchen();
+
+  leftPaw = new Paw("left");
+  rightPaw = new Paw("right");
+
+  // Preview navigation; ingredient interactions will use the shared model anchors.
+  setupLayoutControls();
+}
+
+function draw() {
+  if (!leftPaw || !rightPaw) return;
+  leftPaw.update();
+  rightPaw.update();
+
+  for (let i = 0; i < ingredients.length; i++) {
+    ingredients[i].update();
+  }
+
+  checkRecipe();
+  showInstructions();
+}
+
+function createKitchenLighting() {
+  world.setBackground(...KITCHEN_COLORS.ceiling);
+  // Neutral fill keeps food recognizable, with cool window light and warm
+  // workbench light shaping the blue-and-orange room around it.
+  world.add(
+    new AFrameP5.Light({ type: "ambient", color: "#dce4eb", intensity: 0.36 }),
+  );
+  world.add(
+    new AFrameP5.Light({
+      type: "directional",
+      x: -3,
+      y: 5,
+      z: 1,
+      color: "#e3eef4",
+      intensity: 0.5,
+    }),
+  );
+  world.add(
+    new AFrameP5.Light({
+      type: "point",
+      x: 1.5,
+      y: 2.8,
+      z: 0.2,
+      color: "#ffaf78",
+      intensity: 1.15,
+      distance: 6,
+      decay: 1,
+    }),
+  );
+  world.add(
+    new AFrameP5.Light({
+      type: "point",
+      x: 0.55,
+      y: 3.2,
+      z: -4.9,
+      color: "#8ecde5",
+      intensity: 0.9,
+      distance: 5,
+      decay: 1,
+    }),
+  );
+}
+
+function setupLayoutControls() {
+  // Preview keys: 1 bench, 2 pantry, 3 room, 4 high shelf, 5 window, R reset, H paws, V VR.
+  const camera = world.camera.cameraEl;
+  const start = function () {
+    setKitchenView(currentView);
+  };
+  if (camera.hasLoaded) start();
+  else camera.addEventListener("loaded", start, { once: true });
+
+  window.addEventListener("keydown", function (event) {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if (event.target.matches("input, textarea, select, [contenteditable]"))
+      return;
+    const shortcuts = {
+      1: "workbench",
+      2: "pantry",
+      3: "overview",
+      4: "highShelf",
+      5: "windowIngredients",
+    };
+    if (shortcuts[event.key]) setKitchenView(shortcuts[event.key]);
+    if (event.key.toLowerCase() === "r") setKitchenView("workbench");
+    if (event.key.toLowerCase() === "h") {
+      pawsVisible = !pawsVisible;
+      updatePawVisibility();
+    }
+    if (event.key.toLowerCase() === "v") {
+      const action = world.scene.is("vr-mode")
+        ? world.scene.exitVR()
+        : world.scene.enterVR();
+      if (action && action.catch)
+        action.catch(function (error) {
+          console.warn("VR unavailable:", error);
+        });
+    }
+  });
+  world.scene.addEventListener("enter-vr", function () {
+    // A desktop fullscreen preview is not a tracked-headset session.
+    if (!world.scene.renderer.xr.isPresenting) return;
+    // In local-floor XR, the headset supplies eye height above the floor.
+    world.camera.holder.object3D.position.y = 0;
+    leftPaw.mount(true);
+    rightPaw.mount(true);
+  });
+  world.scene.addEventListener("exit-vr", function () {
+    leftPaw.mount(false);
+    rightPaw.mount(false);
+    updatePawVisibility();
+    setKitchenView(currentView);
+  });
+  window.addEventListener("resize", function () {
+    setKitchenView(currentView);
+  });
+}
+
+function setKitchenView(name) {
+  const preset = KITCHEN_LAYOUT.views[name];
+  if (!preset || world.scene.is("vr-mode")) return;
+  currentView = name;
+  // Back up in a narrow preview so both ends of the workbench remain visible.
+  const narrow = window.innerWidth < window.innerHeight;
+  const view = narrow && preset.narrow ? preset.narrow : preset;
+  const dx = view.target.x - view.x;
+  const dy = view.target.y - view.y;
+  const dz = view.target.z - view.z;
+  const pitch = Math.atan2(dy, Math.hypot(dx, dz));
+  const yaw = Math.atan2(-dx, -dz);
+
+  // Reset mouse look too, so returning to a station has consistent framing.
+  world.camera.holder.object3D.rotation.set(0, 0, 0);
+  const camera = world.camera.cameraEl;
+  camera.setAttribute(
+    "camera",
+    "fov",
+    narrow ? (name === "overview" ? 110 : 94) : 80,
+  );
+  const look = camera.components["look-controls"];
+  if (look) {
+    look.pitchObject.rotation.x = pitch;
+    look.yawObject.rotation.y = yaw;
+  }
+  camera.object3D.rotation.set(pitch, yaw, 0, "YXZ");
+  world.setUserPosition(view.x, view.y, view.z);
+}
+
+function updatePawVisibility() {
+  for (const paw of [leftPaw, rightPaw]) {
+    if (pawsVisible) paw.myPaw.show();
+    else paw.myPaw.hide();
+  }
+}
+
+function checkRecipe() {
+  // First recipe draft: one egg, one flour object and one sugar object, any order.
+  // This checks data only. Nothing currently puts ingredients in the bowl.
+  if (recipeStep == 0) {
+    let ingredientsInBowl = 0;
+
+    for (let i = 0; i < ingredients.length; i++) {
+      if (ingredients[i].inBowl == true) {
+        ingredientsInBowl++;
+      }
+    }
+
+    if (ingredients.length > 0 && ingredientsInBowl == ingredients.length) {
+      recipeStep = 1;
+    }
+  }
+
+  // Figure out when mixing is done.
+}
+
+function showInstructions() {
+  // Show the current recipe step here.
+}
+
+class Ingredient {
+  constructor(name) {
+    this.name = name;
+    this.myObject = false; // Add the ingredient's shape later.
+    this.heldBy = "none";
+    this.wasReleased = false;
+    this.inBowl = false;
+    this.messCounted = false;
+  }
+
+  update() {
+    // Add grabbing and falling using the class examples.
+    // Keep track of which hand holds it and whether it was dropped.
+    // Reset messCounted for each new drop. Only one hand can hold it.
+  }
+
+  enterBowl() {
+    // Call this when a dropped ingredient lands in the bowl.
+    if (this.wasReleased == true && this.inBowl == false) {
+      this.inBowl = true;
+    }
+  }
+
+  makeMess() {
+    // Call this when a dropped ingredient hits the table or floor.
+    // Don't count ingredients sitting on the counter at the start.
+    if (
+      this.wasReleased == true &&
+      this.inBowl == false &&
+      this.messCounted == false
+    ) {
+      mess++;
+      this.messCounted = true;
+    }
+  }
+}
+
+// Later: add recovery, mixing, sound and reset, then test in VR.

@@ -1,0 +1,28 @@
+{
+  "name": "Blue-orange kitchen",
+  "date": "2026-12-07",
+  "description": "Complete source and model snapshot before restoring the previous cream and sage palette. Browser preview works without node_modules.",
+  "sha256": {
+    ".gitignore": "6c7d15d2ab1a0b51ebcae7e88b9ad01f0713d0833bc2dbe8f3bcc7a81b66b344",
+    "IngredientContainers.js": "31e69b206ac78bcac51ccfe77ecee6013e185473b17a20aaee89506859772961",
+    "MashableModels.js": "48c735d7bedf7a47472f1a5460d47d31d31cbbaa2bec4e84e70c34af9312218c",
+    "ModelAssets.js": "95bebf3eaef75d30e7ff58a74ee0c30a557e41195a86a9d755277b5dc84286a2",
+    "Paw.js": "59ff18e73fa9b7c755661c30be38094d993b0c366ec265e018df38f573beff80",
+    "ProduceModels.js": "38a8f22d905185f900efe937b3147d9041e722b5e6a068e06a78394e10dda738",
+    "assets/models/banana.glb": "dbe064e4babaeb3523e0f02dccc33db52101a2e097990e20af0e926059242c43",
+    "assets/models/carrot.glb": "e22648aae742dc0d3bbbd6216680c101865a07779ae72e77b0a70d1b56ace95c",
+    "assets/models/cucumber.glb": "87f23e55268e71766eefc1ae7248f741c4265193805b19a520614b82ec1cca03",
+    "assets/models/manifest.json": "5ab71ce8df2c8e3d42c4d9e094523efc28f7a82598725a9b6421ce57c678ffbe",
+    "assets/models/papaya.glb": "9c7f558807296b182a40c9b7eb2e773276a5006249fcf7a574d6eaa68974d771",
+    "assets/models/powder.glb": "aea5f6928a8a72e5df70746f77f873038ebaa967257b01996b60596759702e36",
+    "assets/models/worm.glb": "3e8b2d3359c543d163d9b0522b30c52c2ba8521e5b2223fb927ac8716c6ea0c6",
+    "assets/models/yogurt.glb": "7d65d5dfe0c5d3ead0ba431fd8fae344f2c291c7cfa28d6ceeaa13dd21a86dee",
+    "index.html": "4a749855cd5acfee236488bf2e435b1bc2bc8c09828cf35fc75b13acdea5fe5d",
+    "kitchen.js": "469df00ee3bbedf504b83ce13176a84a550c5ecb6eb6701fd9a066118fdd6ddf",
+    "package-lock.json": "26a00f4d0cf14d9721936bceae8bf79e62f32a624005037f231d175d3b84c50c",
+    "package.json": "a9462379be9d102bf28951f65227757d2daa85f01272da6ffdf259d431da6426",
+    "sketch.js": "adfb083b39105ed68b076425b34d800461e40045f990fc50ad2fc9164a4a1318",
+    "style.css": "92d340ea248d211ea313bce609972d4b47a28c7142747979f414695e6e081245",
+    "tools/export-models.mjs": "af52e29d14c2c8f5cdc3f8562552a6303ed0e1429d08b76563a9a2071b245921"
+  }
+}

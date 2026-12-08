@@ -1,0 +1,2 @@
+/* Keep the scene full-screen, without an overlay interface. */
+body { margin: 0; overflow: hidden; }

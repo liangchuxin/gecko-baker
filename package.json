@@ -1,0 +1,15 @@
+{
+  "name": "gecko-baker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline model authoring tools; the browser game does not require npm.",
+  "scripts": {
+    "build:models": "node tools/export-models.mjs",
+    "check:models": "node tools/export-models.mjs --check",
+    "check:paws": "node tools/check-paws.mjs"
+  },
+  "devDependencies": {
+    "gltf-validator": "2.0.0-dev.3.10",
+    "three": "npm:super-three@0.173.5"
+  }
+}

@@ -3,148 +3,214 @@ let ingredients = [];
 let leftPaw;
 let rightPaw;
 let mess = 0;
+let pawsVisible = true;
+let currentView = "workbench";
 
 // 0 = collecting ingredients, 1 = mixing, 2 = finished.
 let recipeStep = 0;
 
-function setup() {
-    noCanvas();
-    world = new AFrameP5.World('VRScene');
+async function setup() {
+  noCanvas();
+  await prepareIngredientAssets();
+  world = new AFrameP5.World("VRScene");
+  world.setFlying(false);
+  world.setWASDAcceleration(12);
+  world.setClickOnRelease(true);
+  world.setControllerModels(false);
+  world.setControllerPointer({ visible: false });
+  createKitchenLighting();
 
-    createKitchen();
+  createKitchen();
 
-    // Add the paw models and controllers later.
-    leftPaw = new Paw('left');
-    rightPaw = new Paw('right');
+  leftPaw = new Paw("left");
+  rightPaw = new Paw("right");
 
-    ingredients.push(new Ingredient('egg'));
-    ingredients.push(new Ingredient('flour'));
-    ingredients.push(new Ingredient('sugar'));
+  // Preview navigation; ingredient interactions will use the shared model anchors.
+  setupLayoutControls();
+  setupPawPoseControls();
 }
 
 function draw() {
-    leftPaw.update();
-    rightPaw.update();
+  if (!leftPaw || !rightPaw) return;
+  leftPaw.update(deltaTime);
+  rightPaw.update(deltaTime);
 
-    for (let i = 0; i < ingredients.length; i++) {
-        ingredients[i].update();
-    }
+  for (let i = 0; i < ingredients.length; i++) {
+    ingredients[i].update();
+  }
 
-    checkRecipe();
-    showInstructions();
+  checkRecipe();
+  showInstructions();
 }
 
-function createKitchen() {
-    // Add the table, cupboard and bowl.
+function createKitchenLighting() {
+  world.setBackground(239, 233, 218);
+  world.add(
+    new AFrameP5.Light({ type: "ambient", color: "#fff6e5", intensity: 0.65 }),
+  );
+  world.add(
+    new AFrameP5.Light({
+      type: "directional",
+      x: -2,
+      y: 5,
+      z: 2,
+      color: "#fff8e9",
+      intensity: 0.8,
+    }),
+  );
+}
+
+function setupLayoutControls() {
+  // Preview keys: 1 bench, 2 pantry, 3 room, 4 high shelf, 5 window, R reset, H paws, V VR.
+  const camera = world.camera.cameraEl;
+  const start = function () {
+    setKitchenView(currentView);
+  };
+  if (camera.hasLoaded) start();
+  else camera.addEventListener("loaded", start, { once: true });
+
+  window.addEventListener("keydown", function (event) {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+    if (event.target.matches("input, textarea, select, [contenteditable]"))
+      return;
+    const shortcuts = {
+      1: "workbench",
+      2: "pantry",
+      3: "overview",
+      4: "highShelf",
+      5: "windowIngredients",
+    };
+    if (shortcuts[event.key]) setKitchenView(shortcuts[event.key]);
+    if (event.key.toLowerCase() === "r") setKitchenView("workbench");
+    if (event.key.toLowerCase() === "h") {
+      pawsVisible = !pawsVisible;
+      updatePawVisibility();
+    }
+    if (event.key.toLowerCase() === "v") {
+      const action = world.scene.is("vr-mode")
+        ? world.scene.exitVR()
+        : world.scene.enterVR();
+      if (action && action.catch)
+        action.catch(function (error) {
+          console.warn("VR unavailable:", error);
+        });
+    }
+  });
+  world.scene.addEventListener("enter-vr", function () {
+    // A desktop fullscreen preview is not a tracked-headset session.
+    if (!world.scene.renderer.xr.isPresenting) return;
+    // In local-floor XR, the headset supplies eye height above the floor.
+    world.camera.holder.object3D.position.y = 0;
+    leftPaw.mount(true);
+    rightPaw.mount(true);
+  });
+  world.scene.addEventListener("exit-vr", function () {
+    leftPaw.mount(false);
+    rightPaw.mount(false);
+    updatePawVisibility();
+    setKitchenView(currentView);
+  });
+  window.addEventListener("resize", function () {
+    setKitchenView(currentView);
+  });
+}
+
+function setKitchenView(name) {
+  const preset = KITCHEN_LAYOUT.views[name];
+  if (!preset || world.scene.is("vr-mode")) return;
+  currentView = name;
+  // Back up in a narrow preview so both ends of the workbench remain visible.
+  const narrow = window.innerWidth < window.innerHeight;
+  const view = narrow && preset.narrow ? preset.narrow : preset;
+  const dx = view.target.x - view.x;
+  const dy = view.target.y - view.y;
+  const dz = view.target.z - view.z;
+  const pitch = Math.atan2(dy, Math.hypot(dx, dz));
+  const yaw = Math.atan2(-dx, -dz);
+
+  // Reset mouse look too, so returning to a station has consistent framing.
+  world.camera.holder.object3D.rotation.set(0, 0, 0);
+  const camera = world.camera.cameraEl;
+  camera.setAttribute(
+    "camera",
+    "fov",
+    narrow ? (name === "overview" ? 110 : 94) : 80,
+  );
+  const look = camera.components["look-controls"];
+  if (look) {
+    look.pitchObject.rotation.x = pitch;
+    look.yawObject.rotation.y = yaw;
+  }
+  camera.object3D.rotation.set(pitch, yaw, 0, "YXZ");
+  world.setUserPosition(view.x, view.y, view.z);
+}
+
+function updatePawVisibility() {
+  for (const paw of [leftPaw, rightPaw]) {
+    if (pawsVisible) paw.myPaw.show();
+    else paw.myPaw.hide();
+  }
 }
 
 function checkRecipe() {
-    // First recipe draft: one egg, one flour object and one sugar object, any order.
-    // This checks data only. Nothing currently puts ingredients in the bowl.
-    if (recipeStep == 0) {
-        let ingredientsInBowl = 0;
+  // First recipe draft: one egg, one flour object and one sugar object, any order.
+  // This checks data only. Nothing currently puts ingredients in the bowl.
+  if (recipeStep == 0) {
+    let ingredientsInBowl = 0;
 
-        for (let i = 0; i < ingredients.length; i++) {
-            if (ingredients[i].inBowl == true) {
-                ingredientsInBowl++;
-            }
-        }
-
-        if (ingredients.length > 0 && ingredientsInBowl == ingredients.length) {
-            recipeStep = 1;
-        }
+    for (let i = 0; i < ingredients.length; i++) {
+      if (ingredients[i].inBowl == true) {
+        ingredientsInBowl++;
+      }
     }
 
-    // Figure out when mixing is done.
+    if (ingredients.length > 0 && ingredientsInBowl == ingredients.length) {
+      recipeStep = 1;
+    }
+  }
+
+  // Figure out when mixing is done.
 }
 
 function showInstructions() {
-    // Show the current recipe step here.
-}
-
-class Paw {
-    constructor(hand) {
-        this.hand = hand;
-        this.myPaw = false; // Add the paw model later.
-        this.heldIngredient = false;
-        // Build the paw and attach it to the controller here.
-        world.setControllerModels(false);
-        world.setControllerPointer({ visible: false });
-        this.myPaw = new AFrameP5.Container3D({})
-        let palm = new AFrameP5.Sphere({
-            x:0, y:0, z:0,
-            red:154, green:205, blue:50
-        })
-        this.myPaw.addChild(palm)
-
-        //fingers are numbered from left to right (ex. leftmost is finger_1)
-        let finger_1 = create_finger(-1, 0, 90, 2.25)
-        let finger_2 = create_finger(-1, 1, 45, 1.75)
-        let finger_3 = create_finger(0, 1, 0, 2.25)
-        let finger_4 = create_finger(1, 1, -45, 1.75)
-        let finger_5 = create_finger(1, 0, -90, 2.25)
-        this.myPaw.addChild(finger_1)
-        this.myPaw.addChild(finger_2)
-        this.myPaw.addChild(finger_3)
-        this.myPaw.addChild(finger_4)
-        this.myPaw.addChild(finger_5)
-        world.addToController({ controller: hand, entity: this.myPaw, x: 0, y: 0, z: 0 });
-    }
-
-    update() {
-        // Pick up ingredients that touch the paw and aren't already held.
-        // Try shaking to let go once we have controllers.
-    }
-}
-
-function create_finger(x, y, rot, height){
-    let finger = new AFrameP5.Cylinder({
-            x:x, y:y, z:0,
-            red:154, green:205, blue:50,
-            rotationZ:rot,
-            radius: 0.35, height:height
-        })
-    let pad = new AFrameP5.Sphere({
-            x:0, y:height/2, z:0,
-            red:154, green:205, blue:50,
-            radius: 0.35
-        })
-    finger.addChild(pad);
-    return finger;
+  // Show the current recipe step here.
 }
 
 class Ingredient {
-    constructor(name) {
-        this.name = name;
-        this.myObject = false; // Add the ingredient's shape later.
-        this.heldBy = 'none';
-        this.wasReleased = false;
-        this.inBowl = false;
-        this.messCounted = false;
-    }
+  constructor(name) {
+    this.name = name;
+    this.myObject = false; // Add the ingredient's shape later.
+    this.heldBy = "none";
+    this.wasReleased = false;
+    this.inBowl = false;
+    this.messCounted = false;
+  }
 
-    update() {
-        // Add grabbing and falling using the class examples.
-        // Keep track of which hand holds it and whether it was dropped.
-        // Reset messCounted for each new drop. Only one hand can hold it.
-    }
+  update() {
+    // Add grabbing and falling using the class examples.
+    // Keep track of which hand holds it and whether it was dropped.
+    // Reset messCounted for each new drop. Only one hand can hold it.
+  }
 
-    enterBowl() {
-        // Call this when a dropped ingredient lands in the bowl.
-        if (this.wasReleased == true && this.inBowl == false) {
-            this.inBowl = true;
-        }
+  enterBowl() {
+    // Call this when a dropped ingredient lands in the bowl.
+    if (this.wasReleased == true && this.inBowl == false) {
+      this.inBowl = true;
     }
+  }
 
-    makeMess() {
-        // Call this when a dropped ingredient hits the table or floor.
-        // Don't count ingredients sitting on the counter at the start.
-        if (this.wasReleased == true && this.inBowl == false && this.messCounted == false) {
-            mess++;
-            this.messCounted = true;
-        }
+  makeMess() {
+    // Call this when a dropped ingredient hits the table or floor.
+    // Don't count ingredients sitting on the counter at the start.
+    if (
+      this.wasReleased == true &&
+      this.inBowl == false &&
+      this.messCounted == false
+    ) {
+      mess++;
+      this.messCounted = true;
     }
+  }
 }
 
 // Later: add recovery, mixing, sound and reset, then test in VR.
-
