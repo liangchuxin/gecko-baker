@@ -31,8 +31,71 @@ async function setup() {
   setupLayoutControls();
   setupPawPoseControls();
 
+  // One Ingredient object per grabbable item, named by its model name.
+  for (const name of Object.keys(GRABBABLE_INGREDIENTS)) {
+    ingredients.push(new Ingredient(name));
+  }
+  createPlayerMessage();
+  updateHeldDebug();
+
   // What each gesture does. The poses and motions are defined in Gestures.js.
   onGesture("cycleView", cycleView);
+  for (const name of ["grabLeft", "grabRight", "grabBoth"]) {
+    onGesture(name, function () {
+      handleGrab(name);
+    });
+  }
+}
+
+// Player-facing text at the bottom of the screen: a status line that stays
+// until changed (e.g. "yogurt held") and a short-lived alert line.
+let playerMessageEl;
+let playerStatusText = "";
+let playerAlertText = "";
+let playerAlertTimer = null;
+
+function createPlayerMessage() {
+  playerMessageEl = document.createElement("div");
+  playerMessageEl.id = "player-message";
+  Object.assign(playerMessageEl.style, {
+    position: "fixed",
+    left: "50%",
+    bottom: "24px",
+    transform: "translateX(-50%)",
+    padding: "10px 16px",
+    font: "bold 18px/1.4 sans-serif",
+    color: "#fff",
+    textAlign: "center",
+    whiteSpace: "pre-line",
+    background: "rgba(54, 73, 61, 0.85)",
+    borderRadius: "8px",
+    pointerEvents: "none",
+    zIndex: "9999",
+    display: "none",
+  });
+  document.body.appendChild(playerMessageEl);
+}
+
+function setPlayerStatus(text) {
+  playerStatusText = text;
+  renderPlayerMessage();
+}
+
+function showPlayerMessage(text, durationMs = 2500) {
+  playerAlertText = text;
+  renderPlayerMessage();
+  clearTimeout(playerAlertTimer);
+  playerAlertTimer = setTimeout(function () {
+    playerAlertText = "";
+    renderPlayerMessage();
+  }, durationMs);
+}
+
+function renderPlayerMessage() {
+  if (!playerMessageEl) return;
+  const lines = [playerAlertText, playerStatusText].filter(Boolean);
+  playerMessageEl.textContent = lines.join("\n");
+  playerMessageEl.style.display = lines.length > 0 ? "block" : "none";
 }
 
 function startHandTracking() {

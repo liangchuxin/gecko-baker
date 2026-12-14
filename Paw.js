@@ -83,6 +83,44 @@ class Paw {
     }
   }
 
+  // Put a copy of an ingredient in this paw and close it. The kitchen's own
+  // item is not touched. Pass null to close the paw without a model.
+  holdIngredient(modelName) {
+    this.removeHeldCopy();
+    if (modelName) {
+      const asset = createIngredientAsset(modelName);
+      const grip = asset.gripPoint;
+      // Food is vertical through the hand. Keep its original scene size and
+      // move larger pieces forward just enough to clear the palm surface.
+      const palmRadius = 0.065;
+      const anchorDepth = -this.gripPoint.tag.object3D.position.z;
+      const clearance = Math.max(
+        0,
+        palmRadius + asset.dimensions.height / 2 - anchorDepth,
+      );
+      asset.model.setRotation(-90, 0, 0);
+      asset.model.setPosition(-grip.x, -grip.z, grip.y - clearance);
+      this.gripPoint.addChild(asset.model);
+      this.heldIngredient = asset;
+      this.myPaw.tag.dataset.heldIngredient = modelName;
+    }
+    this.setPose("grab");
+  }
+
+  // Remove the held copy (if any) and open the paw.
+  releaseIngredient() {
+    this.removeHeldCopy();
+    this.setPose("open");
+  }
+
+  removeHeldCopy() {
+    if (this.heldIngredient) {
+      this.gripPoint.removeChild(this.heldIngredient.model);
+    }
+    this.heldIngredient = false;
+    delete this.myPaw.tag.dataset.heldIngredient;
+  }
+
   setPose(name) {
     if (name !== "open" && name !== "grab")
       throw new Error("Unknown paw pose: " + name);
