@@ -11,6 +11,8 @@ let recipeStep = 0;
 
 async function setup() {
   noCanvas();
+  // Not awaited: the kitchen loads while the hand model and camera start up.
+  startHandTracking();
   await prepareIngredientAssets();
   world = new AFrameP5.World("VRScene");
   world.setFlying(false);
@@ -28,10 +30,21 @@ async function setup() {
   // Preview navigation; ingredient interactions will use the shared model anchors.
   setupLayoutControls();
   setupPawPoseControls();
+
+  // What each gesture does. The poses and motions are defined in Gestures.js.
+  onGesture("cycleView", cycleView);
+}
+
+function startHandTracking() {
+  setupHandPose().catch(function (error) {
+    console.warn("Hand tracking unavailable:", error);
+    setGestureDebugLine("error", "hand tracking failed, see console");
+  });
 }
 
 function draw() {
   if (!leftPaw || !rightPaw) return;
+  updateGestures();
   leftPaw.update(deltaTime);
   rightPaw.update(deltaTime);
 
@@ -61,7 +74,8 @@ function createKitchenLighting() {
 }
 
 function setupLayoutControls() {
-  // Preview keys: 1 bench, 2 pantry, 3 room, 4 high shelf, 5 window, R reset, H paws, V VR.
+  // Preview keys: 1 bench, 2 pantry, 3 room, 4 high shelf, 5 window, N next view,
+  // R reset, H paws, V VR.
   const camera = world.camera.cameraEl;
   const start = function () {
     setKitchenView(currentView);
@@ -81,6 +95,7 @@ function setupLayoutControls() {
       5: "windowIngredients",
     };
     if (shortcuts[event.key]) setKitchenView(shortcuts[event.key]);
+    if (event.key.toLowerCase() === "n") cycleView();
     if (event.key.toLowerCase() === "r") setKitchenView("workbench");
     if (event.key.toLowerCase() === "h") {
       pawsVisible = !pawsVisible;
@@ -119,6 +134,7 @@ function setKitchenView(name) {
   const preset = KITCHEN_LAYOUT.views[name];
   if (!preset || world.scene.is("vr-mode")) return;
   currentView = name;
+  setGestureDebugLine("view", name);
   // Back up in a narrow preview so both ends of the workbench remain visible.
   const narrow = window.innerWidth < window.innerHeight;
   const view = narrow && preset.narrow ? preset.narrow : preset;
@@ -143,6 +159,14 @@ function setKitchenView(name) {
   }
   camera.object3D.rotation.set(pitch, yaw, 0, "YXZ");
   world.setUserPosition(view.x, view.y, view.z);
+}
+
+// Step to the next view in KITCHEN_LAYOUT.viewOrder, wrapping at the end.
+// From a view outside the list (the overview), this goes to the first view.
+function cycleView() {
+  const order = KITCHEN_LAYOUT.viewOrder;
+  const index = order.indexOf(currentView);
+  setKitchenView(order[(index + 1) % order.length]);
 }
 
 function updatePawVisibility() {

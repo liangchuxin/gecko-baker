@@ -51,6 +51,8 @@ const KITCHEN_LAYOUT = {
       },
     },
   },
+  // Order for the cycle-view gesture and the N key. "overview" is left out on purpose.
+  viewOrder: ["workbench", "pantry", "highShelf", "windowIngredients"],
 };
 
 const KITCHEN_COLORS = {
