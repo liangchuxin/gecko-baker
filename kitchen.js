@@ -51,6 +51,31 @@ const KITCHEN_LAYOUT = {
       },
     },
   },
+  // Order for the cycle-view gesture and the N key. "overview" is left out on purpose.
+  viewOrder: ["workbench", "pantry", "highShelf", "windowIngredients"],
+};
+
+// Which ingredient each grab gesture picks up (or puts back) at each view.
+// Views not listed here have nothing to grab.
+const GRAB_STATIONS = {
+  pantry: { grabLeft: "yogurt", grabRight: "powder" },
+  highShelf: { grabLeft: "carrot", grabRight: "papaya", grabBoth: "cucumber" },
+  windowIngredients: { grabLeft: "banana", grabRight: "worm" },
+};
+
+// Keys are model names from ModelAssets.js.
+//   paw:       which paw holds it.
+//   label:     the name shown on screen.
+//   holdModel: false until there is a model for holding it; the paw closes
+//              empty and a "<label> held" message is shown instead.
+const GRABBABLE_INGREDIENTS = {
+  yogurt: { paw: "left", label: "yogurt", holdModel: false },
+  powder: { paw: "right", label: "cricket powder", holdModel: false },
+  carrot: { paw: "left", label: "carrot", holdModel: true },
+  papaya: { paw: "right", label: "papaya", holdModel: true },
+  cucumber: { paw: "right", label: "cucumber", holdModel: true },
+  banana: { paw: "left", label: "banana", holdModel: true },
+  worm: { paw: "right", label: "worm", holdModel: true },
 };
 
 const KITCHEN_COLORS = {

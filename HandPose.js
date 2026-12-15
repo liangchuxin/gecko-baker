@@ -47,14 +47,14 @@ function getHandPose(){
 }
 
 function getHandMotion(){
-    up = isMoveUp();
-    down = isMoveDown();
-    forward = isMoveForward();
-    backward = isMoveBackward();
-    cw = isMoveCircleCW();
-    ccw = isMoveCircleCCW();
+    let up = isMoveUp();
+    let down = isMoveDown();
+    let forward = isMoveForward();
+    let backward = isMoveBackward();
+    let cw = isMoveCircleCW();
+    let ccw = isMoveCircleCCW();
 
-    motion = {left: [], right: []}
+    let motion = {left: [], right: []}
     if(up.hand[0] == 1) motion.left.push("up");
     if(down.hand[0] == 1) motion.left.push("down");
     if(forward.hand[0] == 1) motion.left.push("forward")
