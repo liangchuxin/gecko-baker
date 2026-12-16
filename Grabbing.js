@@ -4,6 +4,9 @@
 // Which ingredient each gesture picks at each view is set in GRAB_STATIONS,
 // and which paw holds it in GRABBABLE_INGREDIENTS (both in kitchen.js).
 
+// The gestures that grab and put back (defined in Gestures.js).
+const GRAB_GESTURES = ["grabLeft", "grabRight", "grabBoth"];
+
 // Model name of the ingredient being held, or "none".
 let heldIngredient = "none";
 
@@ -56,11 +59,20 @@ function pawForSide(side) {
   return side === "left" ? leftPaw : rightPaw;
 }
 
-// Keeps the matching Ingredient object (sketch.js) in step.
+// The Ingredient object (sketch.js) for a model name, or undefined.
+// Ingredient objects are named by their on-screen label.
+function findIngredient(modelName) {
+  const info = GRABBABLE_INGREDIENTS[modelName];
+  if (!info) return undefined;
+  return ingredients.find(function (ingredient) {
+    return ingredient.name === info.label;
+  });
+}
+
+// Keeps the matching Ingredient object in step.
 function setIngredientHeldBy(name, side) {
-  for (const ingredient of ingredients) {
-    if (ingredient.name === name) ingredient.heldBy = side;
-  }
+  const ingredient = findIngredient(name);
+  if (ingredient) ingredient.heldBy = side;
 }
 
 function updateHeldDebug() {

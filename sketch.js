@@ -9,6 +9,13 @@ let currentView = "workbench";
 // 0 = collecting ingredients, 1 = mixing, 2 = finished.
 let recipeStep = 0;
 
+// Dummy recipe: action -> ingredient names (on-screen labels) still to prepare.
+// A prepared ingredient is removed from its list, so "is it in the recipe?"
+// covers both unneeded and already-prepared ingredients.
+let recipe = { chop: ["carrot"], mash: ["worm"], scoop: ["yogurt"] };
+// Names of ingredients that have been prepared, in order.
+let preparedIngredients = [];
+
 async function setup() {
   noCanvas();
   // Not awaited: the kitchen loads while the hand model and camera start up.
@@ -31,19 +38,36 @@ async function setup() {
   setupLayoutControls();
   setupPawPoseControls();
 
-  // One Ingredient object per grabbable item, named by its model name.
-  for (const name of Object.keys(GRABBABLE_INGREDIENTS)) {
-    ingredients.push(new Ingredient(name));
+  // One Ingredient object per grabbable item, named by its on-screen label.
+  for (const info of Object.values(GRABBABLE_INGREDIENTS)) {
+    ingredients.push(new Ingredient(info.label));
   }
   createPlayerMessage();
   updateHeldDebug();
 
   // What each gesture does. The poses and motions are defined in Gestures.js.
   onGesture("cycleView", cycleView);
-  for (const name of ["grabLeft", "grabRight", "grabBoth"]) {
+  for (const name of GRAB_GESTURES) {
     onGesture(name, function () {
       handleGrab(name);
     });
+  }
+  for (const action of PREP_GESTURES) {
+    onGesture(action, function () {
+      handlePrepGesture(action);
+    });
+  }
+  updateGestureAvailability(currentView);
+}
+
+// Grabbing only works at views with ingredients; chop, mash and scoop only at
+// the workbench. This also keeps scoop and grab (both palm + palm) apart.
+function updateGestureAvailability(view) {
+  for (const name of GRAB_GESTURES) {
+    setGestureEnabled(name, Boolean(GRAB_STATIONS[view]));
+  }
+  for (const action of PREP_GESTURES) {
+    setGestureEnabled(action, view === "workbench");
   }
 }
 
@@ -196,8 +220,11 @@ function setupLayoutControls() {
 function setKitchenView(name) {
   const preset = KITCHEN_LAYOUT.views[name];
   if (!preset || world.scene.is("vr-mode")) return;
+  const arrivingAtWorkbench = name === "workbench" && currentView !== "workbench";
   currentView = name;
   setGestureDebugLine("view", name);
+  updateGestureAvailability(name);
+  if (arrivingAtWorkbench) checkArrivalAtWorkbench();
   // Back up in a narrow preview so both ends of the workbench remain visible.
   const narrow = window.innerWidth < window.innerHeight;
   const view = narrow && preset.narrow ? preset.narrow : preset;
@@ -271,6 +298,48 @@ class Ingredient {
     this.wasReleased = false;
     this.inBowl = false;
     this.messCounted = false;
+
+    if(this.name == 'carrot' || this.name == 'cucumber' || this.name == 'papaya'){
+      this.action = 'chop';
+    }
+    else if(this.name == 'worm' || this.name == 'banana'){
+      this.action = 'mash';
+    }
+    else if(this.name == 'yogurt' || this.name == 'cricket powder'){
+      this.action = 'scoop';
+    }
+    else{
+      console.error("ingredient name is not recognized, action not set")
+    }
+  }
+
+  // Action functions. Preparing.js runs one once per registered action, only
+  // when this is the held ingredient, it is in the recipe and the action
+  // matches. For now one action prepares the ingredient.
+  chop() {
+    showPlayerMessage("Chop detected!");
+    preparedIngredients.push(this.name);
+    this.removeFromRecipe();
+  }
+
+  mash() {
+    showPlayerMessage("Mash detected!");
+    preparedIngredients.push(this.name);
+    this.removeFromRecipe();
+  }
+
+  scoop() {
+    showPlayerMessage("Scoop detected!");
+    preparedIngredients.push(this.name);
+    this.removeFromRecipe();
+  }
+
+  // Once prepared, the ingredient is no longer needed by the recipe.
+  removeFromRecipe() {
+    const list = recipe[this.action];
+    if (!list) return;
+    const index = list.indexOf(this.name);
+    if (index !== -1) list.splice(index, 1);
   }
 
   update() {
