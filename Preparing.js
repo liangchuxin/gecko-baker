@@ -3,9 +3,9 @@
 // in the Ingredient class (sketch.js): chop(), mash() and scoop().
 
 // gestures for preparing, defined in Gestures.js
-const PREP_GESTURES = ["chop", "mash", "scoop"];
+const PREP_GESTURES = ["chop", "mash", "scoop", "mix"];
 
-const ACTION_PAST_TENSE = { chop: "CHOPPED", mash: "MASHED", scoop: "SCOOPED" };
+const ACTION_PAST_TENSE = { chop: "CHOPPED", mash: "MASHED", scoop: "SCOOPED", mix: "MIXED" };
 
 // Called by the chop, mash and scoop gestures, once per registered gesture
 function handlePrepGesture(action) {
@@ -16,6 +16,16 @@ function handlePrepGesture(action) {
   if (!ingredient) {
     setGestureDebugLine("prep", action + ": nothing held");
     return;
+  }
+
+  if(action == "mix") {
+    if(checkAllPrepared()){
+      ingredient.mix(); 
+      return;
+    }
+    else{
+      showPlayerMessage("Prepare all ingredients before mixing!");
+    }
   }
 
   // blocks the player if held ingredient is not in the recipe/already prepared
@@ -50,6 +60,15 @@ function checkArrivalAtWorkbench() {
     showPlayerMessage("Not needed! Put it back!");
   }
 }
+
+function checkAllPrepared(){
+    for(action in recipe){
+      if(!recipe[action].every(item => preparedIngredients.includes(item))){
+        return false;
+      }
+    }
+    return true;
+  }
 
 function isNeededForRecipe(ingredient) {
   const list = recipe[ingredient.action];
