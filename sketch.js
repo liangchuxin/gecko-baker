@@ -9,9 +9,11 @@ let currentView = "workbench";
 // 0 = collecting ingredients, 1 = mixing, 2 = finished.
 let recipeStep = 0;
 
-let recipe = { chop: ["carrot"], mash: ["worm"], scoop: ["yogurt"] }; //dummy recipe, containing ingredients that still need to be prepared
-//ingredients removed from recipe and put into preparedIngredients when finished preparing it
+//let recipe = {chop: ["carrot"], mash: ["worm"], scoop: ["yogurt"]}; //dummy recipe
+let recipe = {chop: ["carrot"]};
+//ingredient put into preparedIngredients when finished preparing it
 let preparedIngredients = [];
+let completedRecipes = 0;
 
 async function setup() {
   noCanvas();
@@ -318,27 +320,23 @@ class Ingredient {
   chop() {
     showPlayerMessage("Chop detected!");
     preparedIngredients.push(this.name);
-    this.removeFromRecipe();
   }
 
   mash() {
     showPlayerMessage("Mash detected!");
     preparedIngredients.push(this.name);
-    this.removeFromRecipe();
   }
 
   scoop() {
     showPlayerMessage("Scoop detected!");
     preparedIngredients.push(this.name);
-    this.removeFromRecipe();
   }
 
-  // Once prepared, the ingredient is no longer needed by the recipe.
-  removeFromRecipe() {
-    const list = recipe[this.action];
-    if (!list) return;
-    const index = list.indexOf(this.name);
-    if (index !== -1) list.splice(index, 1);
+  mix(){
+    showPlayerMessage("Mix detected!");
+
+    remove_dish();
+    console.log(recipe);
   }
 
   update() {
@@ -366,6 +364,21 @@ class Ingredient {
       this.messCounted = true;
     }
   }
+}
+
+function new_recipe(){
+  to_chop = random(["carrot", "cucumber", "papaya"])
+  to_mash = random(["banana", "worm"])
+  to_scoop = random(["cricket powder", "yogurt"])
+  recipe.chop = [to_chop];
+  recipe.mash = [to_mash];
+  recipe.scoop = [to_scoop];
+  preparedIngredients = [];
+}
+
+function remove_dish(){
+  completedRecipes++;
+  new_recipe();
 }
 
 // Later: add recovery, mixing, sound and reset, then test in VR.
