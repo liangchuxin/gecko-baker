@@ -1,34 +1,31 @@
-// Gesture recognition: turns HandPose.js detections into named game actions.
-// HandPose.js reports what each hand is doing. This file decides which
-// gesture that is. What a gesture *does* is set in sketch.js with onGesture().
+//IMPORTANT FUNCTIONS FROM THIS FILE TO USE IN OTHER FILES
+//onGesture(name, handler) --> name is a gesture in GESTURES, handler is the function to run when that gesture is triggered
+//updateGestures() --> run every frame in draw, runs the handler function if the gesture is detected
 
+// turns handpose detections from HandPose.js into specific gestures that can can be used for interactions
+
+//tune these if gestures aren't detecting correctly
 const GESTURE_SETTINGS = {
-  // A pose counts as held if it was seen this recently. Pose detection can
-  // flicker while a hand moves quickly, especially toward the camera.
+  // A pose counts as held if it was seen this recently. Necessary because pose detection flickers
   poseGraceMs: 200,
-  // After a gesture fires, ignore it for this long so one push can't fire twice.
+  // After a gesture fires, ignore it for this long so one action can't fire twice
   cooldownMs: 600,
-  // Gestures in a group wait this long after one starts matching, then only the
-  // highest-priority gesture seen in that time fires. Hands rarely start moving
-  // on the same frame, so this stops a two-hand push firing a one-hand gesture.
+  //Gestures in a group wait this long after one starts matching. 
+  //prevents a 2 handed motion from firing at one handed because one hand moved a couple frames before
   groupWindowMs: 200,
   // On-screen readout of detected poses, motions and gesture matches.
   showDebug: true,
 };
 
-// What each hand must do for each gesture. To change a gesture, edit it here.
-//   pose:    a pose name, a list of accepted poses, or null for any pose.
-//   motions: a list of motions, any one of which counts, or null for none needed.
-//   trigger: "once" fires a single time each time the gesture starts. The
-//            gesture must stop matching before it can fire again.
-//            "eachMotion" also fires each time a new required motion starts
-//            while the gesture is held, so every up or down stroke counts.
-//            Very fast strokes may merge into one. Not for use in a group.
-//   cooldownMs: optional. Overrides GESTURE_SETTINGS.cooldownMs for this gesture.
-//   group:    optional. Gestures in the same group can overlap; when one starts,
-//             the group waits groupWindowMs and fires only one of them.
-//   priority: within a group, the higher number wins.
-// Leave a hand out entirely to ignore what it is doing.
+// tune gestures for actions here
+//   pose:    a pose name, a list of accepted poses, or null for any pose
+//   motions: a list of motions, any one of which counts, or null for none needed
+//   trigger: "once" means gesture must stop matching before it can fire again
+//            "eachMotion" for gestures with multiple accepted motions, fires when a new motion is detected even if gesture never stopped being detected
+//   cooldownMs: optional override of GESTURE_SETTINGS
+//   group:    optional for gestures that are easily mistaken, so that groupWindowMs is used
+//   priority: for groups, the higher number in the detected gestures is triggeres
+// Can leave a hand out to ignore is
 const GESTURES = {
   cycleView: {
     trigger: "once",
@@ -40,7 +37,6 @@ const GESTURES = {
     group: "grab",
     priority: 1,
     left: { pose: "palm", motions: ["forward"] },
-    //left: { pose: "palm", motions: null },
     right: { pose: "fist" },
   },
   grabRight: {
@@ -49,7 +45,6 @@ const GESTURES = {
     priority: 1,
     left: { pose: "fist" },
     right: { pose: "palm", motions: ["forward"] },
-    //right: { pose: "palm", motions: null },
   },
   grabBoth: {
     trigger: "once",
@@ -59,25 +54,22 @@ const GESTURES = {
     right: { pose: "point", motions: ["forward"] },
   },
   chop: {
-    trigger: "eachMotion",
+    trigger: "once",
     cooldownMs: 250,
     left: { pose: "palm" },
     right: { pose: "point", motions: ["down"] }
-    //right: { pose: "point", motions: ["up", "down"] },
   },
   mash: {
-    trigger: "eachMotion",
+    trigger: "once",
     cooldownMs: 250,
     left: { pose: "palm" },
     right: { pose: "fist", motions: ["down"] },
-    //right: { pose: "fist", motions: ["up", "down"] },
   },
   scoop: {
-    trigger: "eachMotion",
+    trigger: "once",
     cooldownMs: 250,
     left: { pose: "palm" },
     right: { pose: "palm", motions: ["down"] },
-    //right: { pose: "palm", motions: ["up", "down"] },
   },
 };
 
@@ -86,12 +78,12 @@ for (const name in GESTURES) {
   if (!SUPPORTED_TRIGGERS.includes(GESTURES[name].trigger)) {
     console.warn("Gesture " + name + " has an unsupported trigger and is ignored.");
   }
-  if (GESTURES[name].group && GESTURES[name].trigger !== "once") {
-    console.warn("Gesture " + name + " is in a group, so it fires like \"once\".");
-  }
+  // if (GESTURES[name].group && GESTURES[name].trigger !== "once") {
+  //   console.warn("Gesture " + name + " is in a group, so it fires like \"once\"."); // because groupWindowMs 
+  // }
 }
 
-// Group name -> list of its gesture names.
+// keeping track of groups in GESTURE_GROUPS
 const GESTURE_GROUPS = {};
 for (const name in GESTURES) {
   const group = GESTURES[name].group;
@@ -101,15 +93,15 @@ for (const name in GESTURES) {
 }
 
 const gestureHandlers = {};
-const gestureEnabled = {}; // gesture name -> false when turned off
-const gestureState = {}; // per gesture: { matched, lastFired, activeMotions }
-const gestureGroupState = {}; // per group: { armed, pending, windowStart, best, lastFired }
-const poseLastSeen = { left: {}, right: {} }; // pose name -> time last detected
+const gestureEnabled = {}; // keys are gesture names values are true and false, so that a gesture that doesn't make sense for the context cant be triggered (ex chopping at the high shelf)
+const gestureState = {}; // per gesture: { matched: t/f, lastFired: ms, activeMotions: array of "hand:motion" strings }
+const gestureGroupState = {}; // per group: { armed: ready to accept a new gesture?, pending, windowStart, best, lastFired } best is highest priority gesture detected so far in the window, pending is if the group is still in the deciding window
+const poseLastSeen = { left: {}, right: {} }; // key for each is the pose, value is timestamp it was last seen
 const gestureDebugLines = {};
 let gestureDebugEl = null;
 let lastGestureFired = "none";
 
-// Connect a gesture name from GESTURES to the function it should run.
+// connect a gesture name from GESTURES to the function it should run
 function onGesture(name, handler) {
   if (!GESTURES[name]) {
     console.warn("Unknown gesture:", name);
@@ -118,8 +110,7 @@ function onGesture(name, handler) {
   gestureHandlers[name] = handler;
 }
 
-// Turn a gesture on or off. A gesture that is off never matches, so it can't
-// fire or win a group decision. Gestures are on by default.
+// turns a gesture on or off, if its off it can never match. default is all gestures on
 function setGestureEnabled(name, enabled) {
   if (!GESTURES[name]) {
     console.warn("Unknown gesture:", name);
@@ -134,11 +125,10 @@ function isGestureEnabled(name) {
 
 function gestureCooldown(name) {
   const own = GESTURES[name].cooldownMs;
-  return typeof own === "number" ? own : GESTURE_SETTINGS.cooldownMs;
+  return typeof own === "number" ? own : GESTURE_SETTINGS.cooldownMs; //either gesture specific cool down or general settings cool down
 }
 
-// Plain-language description built from the table, e.g.
-// "left hand palm, right hand fist, move right hand up or down".
+// turns GESTURES info into plain language to guide the player if they forget what gesture to do
 function describeGesture(name) {
   const gesture = GESTURES[name];
   const parts = [];
@@ -158,7 +148,7 @@ function describeGesture(name) {
   return parts.join(", ");
 }
 
-// The required motions that are happening now, as "side:motion" strings.
+// returns motions from "motions" out of needed motions for a gesture, array of "side:motion" strings
 function activeRequiredMotions(gesture, motions) {
   const active = [];
   for (const side of ["left", "right"]) {
@@ -171,15 +161,15 @@ function activeRequiredMotions(gesture, motions) {
   return active;
 }
 
-// Call once per frame from draw().
+// called once per frame from draw()
 function updateGestures() {
   const now = performance.now();
-  // One snapshot per frame, so every gesture is checked against the same data.
+  // getHandPose and getHandMotion are defined in HandPose.js, they return detected poses and motions this frame
   const poses = getHandPose();
   const motions = getHandMotion();
-  rememberPoses(poses, now);
+  rememberPoses(poses, now); //update poseLastSeen for this frame
 
-  const matchedNow = {};
+  const matchedNow = {}; //every gesture with a supported trigger
   for (const name in GESTURES) {
     const gesture = GESTURES[name];
     if (!SUPPORTED_TRIGGERS.includes(gesture.trigger)) continue;
@@ -193,30 +183,30 @@ function updateGestures() {
   for (const name in matchedNow) {
     const gesture = GESTURES[name];
     if (gesture.group) continue;
-    const state = gestureState[name];
+    const state = gestureState[name]; // state from the last frame
     const coolingDown = now - state.lastFired < gestureCooldown(name);
 
+    //runs if the trigger is "eachMotion"
     if (gesture.trigger === "eachMotion") {
-      // Fire when a required motion appears that wasn't there last frame.
       const active = matchedNow[name] ? activeRequiredMotions(gesture, motions) : [];
       const newStroke = active.some(function (motion) {
         return !state.activeMotions.includes(motion);
       });
       state.activeMotions = active;
-      if (newStroke && !coolingDown) fireGesture(name, state, now);
+      if (newStroke && !coolingDown) fireGesture(name, state, now); //fire if there is a new motion that wasn't registered last frame and the gesture itself is not cooling down
       continue;
     }
 
-    // "once": fire only when the gesture goes from not matching to matching.
-    const started = matchedNow[name] && !state.matched;
-    if (started && !coolingDown) fireGesture(name, state, now);
+    //runs if trigger is "once"
+    const started = matchedNow[name] && !state.matched; //detected now and wasn't detected last frame
+    if (started && !coolingDown) fireGesture(name, state, now); //and also isn't cooling down
   }
 
   for (const group in GESTURE_GROUPS) {
     updateGestureGroup(group, matchedNow, now);
   }
 
-  for (const name in matchedNow) gestureState[name].matched = matchedNow[name];
+  for (const name in matchedNow) gestureState[name].matched = matchedNow[name];//update gestureState
 
   updateGestureDebug(poses, motions, now);
 }
@@ -235,13 +225,15 @@ function updateGestureGroup(group, matchedNow, now) {
     };
   }
   const state = gestureGroupState[group];
+  //gestures in the group that are currently detected
   const matching = GESTURE_GROUPS[group].filter(function (name) {
     return matchedNow[name];
   });
 
-  if (state.pending) {
+  if (state.pending) { //while still deciding which to fire
     for (const name of matching) state.best = higherPriority(state.best, name);
     if (now - state.windowStart >= GESTURE_SETTINGS.groupWindowMs) {
+      //runs if the window is over and its time to decide which gesture to fire
       const winner = state.best;
       state.pending = false;
       state.best = null;
@@ -252,13 +244,13 @@ function updateGestureGroup(group, matchedNow, now) {
   }
 
   if (matching.length === 0) {
-    state.armed = true;
+    state.armed = true; //group is not pending and no gestures in the group are detected
     return;
   }
-  if (!state.armed) return;
-  // This start is used up whether or not the cooldown lets it fire.
+  if (!state.armed) return; //group is not pending but waiting for a gesture thats still matching to stop
+  //new gesture detected
   state.armed = false;
-  if (now - state.lastFired < GESTURE_SETTINGS.cooldownMs) return;
+  if (now - state.lastFired < GESTURE_SETTINGS.cooldownMs) return; //throw away the gesture if in the cooldown window
   state.pending = true;
   state.windowStart = now;
   for (const name of matching) state.best = higherPriority(state.best, name);
@@ -283,17 +275,17 @@ function handHasPose(side, pose, now) {
 function handMatches(side, rule, motions, now) {
   if (!rule) return true;
   if (rule.pose) {
-    const accepted = Array.isArray(rule.pose) ? rule.pose : [rule.pose];
+    const accepted = Array.isArray(rule.pose) ? rule.pose : [rule.pose]; //turn the pose field of the gesture into an array
     const posed = accepted.some(function (pose) {
       return handHasPose(side, pose, now);
     });
-    if (!posed) return false;
+    if (!posed) return false; //pose doesn't match
   }
   if (rule.motions && rule.motions.length > 0) {
     const moving = rule.motions.some(function (motion) {
       return motions[side].includes(motion);
     });
-    if (!moving) return false;
+    if (!moving) return false; //no detected motion matches
   }
   return true;
 }
@@ -305,11 +297,15 @@ function gestureMatches(gesture, motions, now) {
   );
 }
 
+//runs the function to run if the gesture is detected
 function fireGesture(name, state, now) {
   state.lastFired = now;
   lastGestureFired = name + " at " + (now / 1000).toFixed(1) + "s";
   if (gestureHandlers[name]) gestureHandlers[name]();
 }
+
+
+//END OF GESTURE LOGIC, BELOW IS DEBUG STUFF
 
 // Lets other files add a labeled line to the debug readout (e.g. current view).
 function setGestureDebugLine(label, text) {
