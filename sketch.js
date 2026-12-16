@@ -9,16 +9,13 @@ let currentView = "workbench";
 // 0 = collecting ingredients, 1 = mixing, 2 = finished.
 let recipeStep = 0;
 
-// Dummy recipe: action -> ingredient names (on-screen labels) still to prepare.
-// A prepared ingredient is removed from its list, so "is it in the recipe?"
-// covers both unneeded and already-prepared ingredients.
-let recipe = { chop: ["carrot"], mash: ["worm"], scoop: ["yogurt"] };
-// Names of ingredients that have been prepared, in order.
+let recipe = { chop: ["carrot"], mash: ["worm"], scoop: ["yogurt"] }; //dummy recipe, containing ingredients that still need to be prepared
+//ingredients removed from recipe and put into preparedIngredients when finished preparing it
 let preparedIngredients = [];
 
 async function setup() {
   noCanvas();
-  // Not awaited: the kitchen loads while the hand model and camera start up.
+  // kitchen loads while the hand model and camera start up
   startHandTracking();
   await prepareIngredientAssets();
   world = new AFrameP5.World("VRScene");
@@ -38,30 +35,31 @@ async function setup() {
   setupLayoutControls();
   setupPawPoseControls();
 
-  // One Ingredient object per grabbable item, named by its on-screen label.
+  // creating ingredient objects
   for (const info of Object.values(GRABBABLE_INGREDIENTS)) {
     ingredients.push(new Ingredient(info.label));
   }
   createPlayerMessage();
   updateHeldDebug();
 
-  // What each gesture does. The poses and motions are defined in Gestures.js.
+  // onGesture calls (from Gestures.js) define what to run when a gesture is detected
   onGesture("cycleView", cycleView);
   for (const name of GRAB_GESTURES) {
     onGesture(name, function () {
       handleGrab(name);
     });
   }
+  //PREP_GESTURES defined in Preparing.js, include chop, mash, and scoop
   for (const action of PREP_GESTURES) {
     onGesture(action, function () {
-      handlePrepGesture(action);
+      handlePrepGesture(action); //also defined in Preparing.js, calls Ingredient chop(), mash(), and scoop()
     });
   }
   updateGestureAvailability(currentView);
 }
 
-// Grabbing only works at views with ingredients; chop, mash and scoop only at
-// the workbench. This also keeps scoop and grab (both palm + palm) apart.
+// Some gestures shouldn't do anything if you're at the wrong location. 
+// chop, mash and scoop only at workbench. grab only at ingredient locations like pantry
 function updateGestureAvailability(view) {
   for (const name of GRAB_GESTURES) {
     setGestureEnabled(name, Boolean(GRAB_STATIONS[view]));
@@ -251,10 +249,10 @@ function setKitchenView(name) {
   world.setUserPosition(view.x, view.y, view.z);
 }
 
-// Step to the next view in KITCHEN_LAYOUT.viewOrder, wrapping at the end.
+// Go to next view in KITCHEN_LAYOUT.viewOrder, wrapping at the end
 // From a view outside the list (the overview), this goes to the first view.
 function cycleView() {
-  const order = KITCHEN_LAYOUT.viewOrder;
+  const order = KITCHEN_LAYOUT.viewOrder; //order can be modified in kitchen.js
   const index = order.indexOf(currentView);
   setKitchenView(order[(index + 1) % order.length]);
 }
@@ -313,9 +311,10 @@ class Ingredient {
     }
   }
 
-  // Action functions. Preparing.js runs one once per registered action, only
-  // when this is the held ingredient, it is in the recipe and the action
-  // matches. For now one action prepares the ingredient.
+  //chop(), mash(), and scoop() only run if the detected gesture matches the held ingredient (ex scoop yogurt works, scoop worm doesn't)
+  //They also only work if the held ingredient is in the recipe
+  //These are called once per detected gesture
+  //TODO: ADD LOGIC FOR CHOPPING, MASHING, AND SCOOPING HERE
   chop() {
     showPlayerMessage("Chop detected!");
     preparedIngredients.push(this.name);
