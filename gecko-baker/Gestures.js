@@ -73,8 +73,8 @@ const GESTURES = {
   },
   mix: {
     trigger: "eachMotion",
-    left: { pose: "point", motions: ["clockwise", "counterclockwise"] },
-    right: { pose: "point", motions: ["clockwise", "counterclockwise"] }
+    left: { pose: "point", motions: ["down", "up"] },
+    right: { pose: "point", motions: ["down", "up"] }
   }
 };
 

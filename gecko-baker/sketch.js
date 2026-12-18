@@ -336,13 +336,6 @@ class Ingredient {
     preparedIngredients.push(this.name);
   }
 
-  mix(){
-    showPlayerMessage("Mix detected!");
-
-    remove_dish();
-    console.log(recipe);
-  }
-
   update() {
     // Add grabbing and falling using the class examples.
     // Keep track of which hand holds it and whether it was dropped.
@@ -368,6 +361,12 @@ class Ingredient {
       this.messCounted = true;
     }
   }
+}
+
+function mix_all(){
+  showPlayerMessage("Mix detected!");
+
+  remove_dish();
 }
 
 function new_recipe(){
