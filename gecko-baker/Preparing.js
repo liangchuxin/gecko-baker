@@ -12,20 +12,20 @@ function handlePrepGesture(action) {
   // can only chop and mash and scoop at the workbench
   if (currentView !== "workbench") return;
 
-  const ingredient = findIngredient(heldIngredient);
-  if (!ingredient) {
-    setGestureDebugLine("prep", action + ": nothing held");
-    return;
-  }
-
   if(action == "mix") {
     if(checkAllPrepared()){
-      ingredient.mix(); 
+      mix_all(); 
       return;
     }
     else{
       showPlayerMessage("Prepare all ingredients before mixing!");
     }
+  }
+
+  const ingredient = findIngredient(heldIngredient);
+  if (!ingredient) {
+    setGestureDebugLine("prep", action + ": nothing held");
+    return;
   }
 
   // blocks the player if held ingredient is not in the recipe/already prepared
