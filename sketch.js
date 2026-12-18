@@ -9,11 +9,12 @@ let currentView = "workbench";
 // 0 = collecting ingredients, 1 = mixing, 2 = finished.
 let recipeStep = 0;
 
-//let recipe = {chop: ["carrot"], mash: ["worm"], scoop: ["yogurt"]}; //dummy recipe
-let recipe = {chop: ["carrot"]};
+let recipe = {chop: ["carrot"], mash: ["worm"], scoop: ["yogurt"]}; //dummy recipe
 //ingredient put into preparedIngredients when finished preparing it
 let preparedIngredients = [];
 let completedRecipes = 0;
+let recipePanelEl = null;
+const recipePanelLines = {};
 
 async function setup() {
   noCanvas();
@@ -58,6 +59,8 @@ async function setup() {
     });
   }
   updateGestureAvailability(currentView);
+
+  new_recipe();
 }
 
 // Some gestures shouldn't do anything if you're at the wrong location. 
@@ -141,6 +144,7 @@ function draw() {
 
   checkRecipe();
   showInstructions();
+  updateRecipePanel();
 }
 
 function createKitchenLighting() {
@@ -374,6 +378,47 @@ function new_recipe(){
   recipe.mash = [to_mash];
   recipe.scoop = [to_scoop];
   preparedIngredients = [];
+
+  recipePanelLines['chop'] = to_chop;
+  recipePanelLines['mash'] = to_mash;
+  recipePanelLines['scoop'] = to_scoop;
+}
+
+function createRecipePanel(){
+  const el = document.createElement("pre");
+  el.id = "recipe-info";
+  Object.assign(el.style, {
+    position: "fixed",
+    top: "8px",
+    left: "8px",
+    margin: "0",
+    padding: "8px 10px",
+    fontSize: "24px",
+    fontFamily: "'Irish Grover', Arial, sans-serif",
+    color: "#F9F7F1",
+    background: "rgba(12, 98, 145, 0.6)",
+    borderRadius: "6px",
+    pointerEvents: "none",
+    zIndex: "9999",
+  });
+  document.body.appendChild(el);
+  return el;
+}
+
+function updateRecipePanel(){
+  if (!recipePanelEl) recipePanelEl = createRecipePanel();
+
+  const lines = [];
+  for(let action in recipePanelLines){
+    let item  = recipePanelLines[action];
+    let style = "";
+    if(preparedIngredients.includes(item)){
+      style = "text-decoration: line-through; color: #084261";
+    }
+    lines.push(`<span style="${style}">${action}: ${item}</span>`);
+  }
+  const html = lines.join("\n");
+  if(recipePanelEl.innerHTML !== html)  recipePanelEl.innerHTML = html;
 }
 
 function remove_dish(){

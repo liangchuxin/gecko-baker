@@ -325,6 +325,12 @@ function updateGestureDebug(poses, motions, now) {
   if (!gestureDebugEl) gestureDebugEl = createGestureDebugElement();
   gestureDebugEl.style.display = "block";
 
+  let top = 8;
+  if (recipePanelEl && recipePanelEl.style.display != "none") {
+    top = recipePanelEl.offsetTop + recipePanelEl.offsetHeight + 8;
+  }
+  gestureDebugEl.style.top = top + "px";
+
   const list = function (items) {
     return items.length > 0 ? items.join(", ") : "-";
   };
@@ -344,38 +350,38 @@ function updateGestureDebug(poses, motions, now) {
         list(motions[side]),
     );
   }
-  lines.push("");
-  for (const name in gestureState) {
-    const gesture = GESTURES[name];
-    const state = gestureState[name];
-    const leftOk = handMatches("left", gesture.left, motions, now);
-    const rightOk = handMatches("right", gesture.right, motions, now);
-    if (!isGestureEnabled(name)) {
-      lines.push(name + ":  (off)");
-      continue;
-    }
-    const cooling = now - state.lastFired < gestureCooldown(name);
-    lines.push(
-      name +
-        ":  left " +
-        (leftOk ? "yes" : "no ") +
-        "  right " +
-        (rightOk ? "yes" : "no ") +
-        (cooling ? "  (cooldown)" : ""),
-    );
-  }
-  for (const group in gestureGroupState) {
-    const state = gestureGroupState[group];
-    lines.push(
-      group +
-        " group: " +
-        (state.pending ? "deciding (" + state.best + ")" : "waiting"),
-    );
-  }
-  lines.push("last fired: " + lastGestureFired);
-  for (const label in gestureDebugLines) {
-    lines.push(label + ": " + gestureDebugLines[label]);
-  }
+  //lines.push("");
+  // for (const name in gestureState) {
+  //   const gesture = GESTURES[name];
+  //   const state = gestureState[name];
+  //   const leftOk = handMatches("left", gesture.left, motions, now);
+  //   const rightOk = handMatches("right", gesture.right, motions, now);
+  //   if (!isGestureEnabled(name)) {
+  //     lines.push(name + ":  (off)");
+  //     continue;
+  //   }
+  //   const cooling = now - state.lastFired < gestureCooldown(name);
+  //   lines.push(
+  //     name +
+  //       ":  left " +
+  //       (leftOk ? "yes" : "no ") +
+  //       "  right " +
+  //       (rightOk ? "yes" : "no ") +
+  //       (cooling ? "  (cooldown)" : ""),
+  //   );
+  // }
+  // for (const group in gestureGroupState) {
+  //   const state = gestureGroupState[group];
+  //   lines.push(
+  //     group +
+  //       " group: " +
+  //       (state.pending ? "deciding (" + state.best + ")" : "waiting"),
+  //   );
+  // }
+  // lines.push("last fired: " + lastGestureFired);
+  // for (const label in gestureDebugLines) {
+  //   lines.push(label + ": " + gestureDebugLines[label]);
+  // }
 
   const text = lines.join("\n");
   if (gestureDebugEl.textContent !== text) gestureDebugEl.textContent = text;
@@ -390,9 +396,10 @@ function createGestureDebugElement() {
     left: "8px",
     margin: "0",
     padding: "8px 10px",
-    font: "12px/1.4 monospace",
-    color: "#fff",
-    background: "rgba(0, 0, 0, 0.6)",
+    fontSize: "12px/1.4",
+    fontFamily: "'Irish Grover', Arial, sans-serif",
+    color: "#F9F7F1",
+    background: "rgba(53, 58, 71, 0.6)",
     borderRadius: "6px",
     pointerEvents: "none",
     zIndex: "9999",
