@@ -8,8 +8,8 @@
     "carrot": {
       "file": "carrot.glb",
       "factory": "createCarrot",
-      "source": "ProduceModels.js",
-      "sourceSha256": "38a8f22d905185f900efe937b3147d9041e722b5e6a068e06a78394e10dda738",
+      "source": "tools/ProduceModels.js",
+      "sourceSha256": "7dfcd36877073efd3cb762baef8849847f009ac72e1c3ec12e183f153ef21183",
       "metadata": {
         "ingredient": "carrot",
         "gripPoint": {
@@ -28,13 +28,29 @@
           "depth": 0.5770102292299271
         },
         "bounds": {
-          "min": [-0.08055680245161057, 0, -0.23499999940395355],
-          "max": [0.09244230389595032, 0.1618797993287444, 0.3420102298259735]
+          "min": [
+            -0.08055680245161057,
+            0,
+            -0.23499999940395355
+          ],
+          "max": [
+            0.09244230389595032,
+            0.1618797993287444,
+            0.3420102298259735
+          ]
         }
       },
       "bounds": {
-        "min": [-0.08055680245161057, 0, -0.23499999940395355],
-        "max": [0.09244230389595032, 0.1618797993287444, 0.3420102298259735]
+        "min": [
+          -0.08055680245161057,
+          0,
+          -0.23499999940395355
+        ],
+        "max": [
+          0.09244230389595032,
+          0.1618797993287444,
+          0.3420102298259735
+        ]
       },
       "meshes": 11,
       "triangles": 3032,
@@ -48,8 +64,8 @@
     "cucumber": {
       "file": "cucumber.glb",
       "factory": "createCucumber",
-      "source": "ProduceModels.js",
-      "sourceSha256": "38a8f22d905185f900efe937b3147d9041e722b5e6a068e06a78394e10dda738",
+      "source": "tools/ProduceModels.js",
+      "sourceSha256": "7dfcd36877073efd3cb762baef8849847f009ac72e1c3ec12e183f153ef21183",
       "metadata": {
         "ingredient": "cucumber",
         "gripPoint": {
@@ -68,13 +84,29 @@
           "depth": 0.5971750915050507
         },
         "bounds": {
-          "min": [-0.06436856091022491, 0, -0.2800000011920929],
-          "max": [0.08609868586063385, 0.15340451930558247, 0.31717509031295776]
+          "min": [
+            -0.06436856091022491,
+            0,
+            -0.2800000011920929
+          ],
+          "max": [
+            0.08609868586063385,
+            0.15340451930558247,
+            0.31717509031295776
+          ]
         }
       },
       "bounds": {
-        "min": [-0.06436856091022491, 0, -0.2800000011920929],
-        "max": [0.08609868586063385, 0.15340451930558247, 0.31717509031295776]
+        "min": [
+          -0.06436856091022491,
+          0,
+          -0.2800000011920929
+        ],
+        "max": [
+          0.08609868586063385,
+          0.15340451930558247,
+          0.31717509031295776
+        ]
       },
       "meshes": 28,
       "triangles": 4648,
@@ -88,8 +120,8 @@
     "papaya": {
       "file": "papaya.glb",
       "factory": "createPapaya",
-      "source": "ProduceModels.js",
-      "sourceSha256": "38a8f22d905185f900efe937b3147d9041e722b5e6a068e06a78394e10dda738",
+      "source": "tools/ProduceModels.js",
+      "sourceSha256": "7dfcd36877073efd3cb762baef8849847f009ac72e1c3ec12e183f153ef21183",
       "metadata": {
         "ingredient": "papaya",
         "gripPoint": {
@@ -108,13 +140,29 @@
           "depth": 0.5422483682632446
         },
         "bounds": {
-          "min": [-0.11331389844417572, 0, -0.25],
-          "max": [0.13551943004131317, 0.2065852703526616, 0.29224836826324463]
+          "min": [
+            -0.11331389844417572,
+            0,
+            -0.25
+          ],
+          "max": [
+            0.13551943004131317,
+            0.2065852703526616,
+            0.29224836826324463
+          ]
         }
       },
       "bounds": {
-        "min": [-0.11331389844417572, 0, -0.25],
-        "max": [0.13551943004131317, 0.2065852703526616, 0.29224836826324463]
+        "min": [
+          -0.11331389844417572,
+          0,
+          -0.25
+        ],
+        "max": [
+          0.13551943004131317,
+          0.2065852703526616,
+          0.29224836826324463
+        ]
       },
       "meshes": 2,
       "triangles": 3120,
@@ -128,8 +176,8 @@
     "banana": {
       "file": "banana.glb",
       "factory": "createBanana",
-      "source": "MashableModels.js",
-      "sourceSha256": "48c735d7bedf7a47472f1a5460d47d31d31cbbaa2bec4e84e70c34af9312218c",
+      "source": "tools/MashableModels.js",
+      "sourceSha256": "806ba23aacaffa715f720e3e9253ee6b47249498559c5943dca66ce484026cb0",
       "metadata": {
         "ingredient": "banana",
         "gripPoint": {
@@ -153,13 +201,29 @@
           "depth": 0.6076175272464752
         },
         "bounds": {
-          "min": [-0.13610903918743134, 0, -0.2839471995830536],
-          "max": [0.13796000182628632, 0.11333571677096188, 0.32367032766342163]
+          "min": [
+            -0.13610903918743134,
+            0,
+            -0.2839471995830536
+          ],
+          "max": [
+            0.13796000182628632,
+            0.11333571677096188,
+            0.32367032766342163
+          ]
         }
       },
       "bounds": {
-        "min": [-0.13610903918743134, 0, -0.2839471995830536],
-        "max": [0.13796000182628632, 0.11333571677096188, 0.32367032766342163]
+        "min": [
+          -0.13610903918743134,
+          0,
+          -0.2839471995830536
+        ],
+        "max": [
+          0.13796000182628632,
+          0.11333571677096188,
+          0.32367032766342163
+        ]
       },
       "meshes": 3,
       "triangles": 3220,
@@ -173,8 +237,8 @@
     "worm": {
       "file": "worm.glb",
       "factory": "createWorm",
-      "source": "MashableModels.js",
-      "sourceSha256": "48c735d7bedf7a47472f1a5460d47d31d31cbbaa2bec4e84e70c34af9312218c",
+      "source": "tools/MashableModels.js",
+      "sourceSha256": "806ba23aacaffa715f720e3e9253ee6b47249498559c5943dca66ce484026cb0",
       "metadata": {
         "ingredient": "worm",
         "gripPoint": {
@@ -198,13 +262,29 @@
           "depth": 0.41186727583408356
         },
         "bounds": {
-          "min": [-0.04303354769945145, 0, -0.20628023147583008],
-          "max": [0.05710819363594055, 0.05168773583136499, 0.20558704435825348]
+          "min": [
+            -0.04303354769945145,
+            0,
+            -0.20628023147583008
+          ],
+          "max": [
+            0.05710819363594055,
+            0.05168773583136499,
+            0.20558704435825348
+          ]
         }
       },
       "bounds": {
-        "min": [-0.04303354769945145, 0, -0.20628023147583008],
-        "max": [0.05710819363594055, 0.05168773583136499, 0.20558704435825348]
+        "min": [
+          -0.04303354769945145,
+          0,
+          -0.20628023147583008
+        ],
+        "max": [
+          0.05710819363594055,
+          0.05168773583136499,
+          0.20558704435825348
+        ]
       },
       "meshes": 1,
       "triangles": 4600,
@@ -218,8 +298,8 @@
     "yogurt": {
       "file": "yogurt.glb",
       "factory": "createYogurtContainer",
-      "source": "IngredientContainers.js",
-      "sourceSha256": "8cc71ebb907ce0752267d826126f23402c1b5d663d74ec967b31fb66df58c024",
+      "source": "tools/IngredientContainers.js",
+      "sourceSha256": "e0d6ab2fe15772f305356f71a935d09318ffc40dde3699f8c42a1a2ca5acb05c",
       "metadata": {
         "radius": 0.225,
         "height": 0.373,
@@ -235,8 +315,16 @@
         }
       },
       "bounds": {
-        "min": [-0.22499999403953552, 0, -0.22499999403953552],
-        "max": [0.22499999403953552, 0.3727136352531797, 0.22499999403953552]
+        "min": [
+          -0.22499999403953552,
+          0,
+          -0.22499999403953552
+        ],
+        "max": [
+          0.22499999403953552,
+          0.3727136352531797,
+          0.22499999403953552
+        ]
       },
       "meshes": 5,
       "triangles": 14844,
@@ -250,8 +338,8 @@
     "powder": {
       "file": "powder.glb",
       "factory": "createPowderContainer",
-      "source": "IngredientContainers.js",
-      "sourceSha256": "8cc71ebb907ce0752267d826126f23402c1b5d663d74ec967b31fb66df58c024",
+      "source": "tools/IngredientContainers.js",
+      "sourceSha256": "e0d6ab2fe15772f305356f71a935d09318ffc40dde3699f8c42a1a2ca5acb05c",
       "metadata": {
         "radius": 0.219,
         "height": 0.386,
@@ -267,13 +355,271 @@
         }
       },
       "bounds": {
-        "min": [-0.21899999678134918, 0, -0.21899999678134918],
-        "max": [0.21899999678134918, 0.38600000739097595, 0.21899999678134918]
+        "min": [
+          -0.21899999678134918,
+          0,
+          -0.21899999678134918
+        ],
+        "max": [
+          0.21899999678134918,
+          0.38600000739097595,
+          0.21899999678134918
+        ]
       },
       "meshes": 4,
       "triangles": 7456,
       "bytes": 185524,
       "sha256": "919b1d0336df03aa1a6d61cc79f16ca855c7f2cc81c5b63ee6d96456a3e71bb3",
+      "validation": {
+        "errors": 0,
+        "warnings": 0
+      }
+    },
+    "carrot-chopped": {
+      "file": "carrot-chopped.glb",
+      "factory": "createPreparedModel",
+      "source": "tools/WorkbenchAssets.js",
+      "sourceSha256": "cfb292ac713ced7432224ad81207b2a85a2da1f05141f4a0fe96ff232bc74bb7",
+      "metadata": {
+        "ingredient": "carrot",
+        "state": "chopped",
+        "color": "#ff9237"
+      },
+      "bounds": {
+        "min": [
+          -1,
+          -0.22,
+          -1
+        ],
+        "max": [
+          1,
+          0.265,
+          1
+        ]
+      },
+      "meshes": 3,
+      "triangles": 240,
+      "bytes": 6480,
+      "sha256": "617334bed6bac30ba47a69da22c178c488d9e861516af8b4fa7248a5eeb4208f",
+      "validation": {
+        "errors": 0,
+        "warnings": 0
+      }
+    },
+    "cucumber-chopped": {
+      "file": "cucumber-chopped.glb",
+      "factory": "createPreparedModel",
+      "source": "tools/WorkbenchAssets.js",
+      "sourceSha256": "cfb292ac713ced7432224ad81207b2a85a2da1f05141f4a0fe96ff232bc74bb7",
+      "metadata": {
+        "ingredient": "cucumber",
+        "state": "chopped",
+        "color": "#c2e289"
+      },
+      "bounds": {
+        "min": [
+          -1,
+          -0.22,
+          -1
+        ],
+        "max": [
+          1,
+          0.31,
+          1
+        ]
+      },
+      "meshes": 5,
+      "triangles": 916,
+      "bytes": 14428,
+      "sha256": "cc98bcce2f3ac6aea0b3f4214be68e3ded9433d3d7ea8ca391d96ad456d9f39b",
+      "validation": {
+        "errors": 0,
+        "warnings": 0
+      }
+    },
+    "papaya-chopped": {
+      "file": "papaya-chopped.glb",
+      "factory": "createPreparedModel",
+      "source": "tools/WorkbenchAssets.js",
+      "sourceSha256": "cfb292ac713ced7432224ad81207b2a85a2da1f05141f4a0fe96ff232bc74bb7",
+      "metadata": {
+        "ingredient": "papaya",
+        "state": "chopped",
+        "color": "#fc7551"
+      },
+      "bounds": {
+        "min": [
+          -1,
+          -0.22,
+          -1
+        ],
+        "max": [
+          1,
+          0.31,
+          1
+        ]
+      },
+      "meshes": 5,
+      "triangles": 916,
+      "bytes": 14432,
+      "sha256": "b171338262f8580dbcb1fc8583b6dd5cd783144d2f4908da72f212bcbcd820ff",
+      "validation": {
+        "errors": 0,
+        "warnings": 0
+      }
+    },
+    "banana-mashed": {
+      "file": "banana-mashed.glb",
+      "factory": "createPreparedModel",
+      "source": "tools/WorkbenchAssets.js",
+      "sourceSha256": "cfb292ac713ced7432224ad81207b2a85a2da1f05141f4a0fe96ff232bc74bb7",
+      "metadata": {
+        "ingredient": "banana",
+        "state": "mashed",
+        "color": "#ffe18b"
+      },
+      "bounds": {
+        "min": [
+          -1,
+          -0.46,
+          -0.9359307861328124
+        ],
+        "max": [
+          1,
+          0.5365481188574484,
+          0.9359307861328124
+        ]
+      },
+      "meshes": 10,
+      "triangles": 2520,
+      "bytes": 9468,
+      "sha256": "bf240bc665ce06a56acf8ef3d3c9d5c0363bea031f7f3e3c4abebfa06f798c03",
+      "validation": {
+        "errors": 0,
+        "warnings": 0
+      }
+    },
+    "worm-mashed": {
+      "file": "worm-mashed.glb",
+      "factory": "createPreparedModel",
+      "source": "tools/WorkbenchAssets.js",
+      "sourceSha256": "cfb292ac713ced7432224ad81207b2a85a2da1f05141f4a0fe96ff232bc74bb7",
+      "metadata": {
+        "ingredient": "worm",
+        "state": "mashed",
+        "color": "#c78069"
+      },
+      "bounds": {
+        "min": [
+          -1,
+          -0.46,
+          -0.9359307861328124
+        ],
+        "max": [
+          1,
+          0.5365481188574484,
+          0.9359307861328124
+        ]
+      },
+      "meshes": 10,
+      "triangles": 2520,
+      "bytes": 9484,
+      "sha256": "1f7a419db9a695f15a010c7955bb45476b6a06359595385582c08e9cceeac386",
+      "validation": {
+        "errors": 0,
+        "warnings": 0
+      }
+    },
+    "yogurt-scooped": {
+      "file": "yogurt-scooped.glb",
+      "factory": "createPreparedModel",
+      "source": "tools/WorkbenchAssets.js",
+      "sourceSha256": "cfb292ac713ced7432224ad81207b2a85a2da1f05141f4a0fe96ff232bc74bb7",
+      "metadata": {
+        "ingredient": "yogurt",
+        "state": "scooped",
+        "color": "#fffbed"
+      },
+      "bounds": {
+        "min": [
+          -1,
+          -0.46,
+          -0.9359307861328124
+        ],
+        "max": [
+          1,
+          0.64,
+          0.9359307861328124
+        ]
+      },
+      "meshes": 2,
+      "triangles": 504,
+      "bytes": 8364,
+      "sha256": "c0047f23e4de769d290c03150f89507e4d23c8ffcea09c1f6d40af85b3cf55e9",
+      "validation": {
+        "errors": 0,
+        "warnings": 0
+      }
+    },
+    "powder-scooped": {
+      "file": "powder-scooped.glb",
+      "factory": "createPreparedModel",
+      "source": "tools/WorkbenchAssets.js",
+      "sourceSha256": "cfb292ac713ced7432224ad81207b2a85a2da1f05141f4a0fe96ff232bc74bb7",
+      "metadata": {
+        "ingredient": "powder",
+        "state": "scooped",
+        "color": "#c6a170"
+      },
+      "bounds": {
+        "min": [
+          -1,
+          -0.015000000000000013,
+          -1
+        ],
+        "max": [
+          1,
+          0.635,
+          1
+        ]
+      },
+      "meshes": 1,
+      "triangles": 40,
+      "bytes": 4392,
+      "sha256": "a7148d19804db21462cfaee8841035f806aff1bb1e229c344f8dc230c73de981",
+      "validation": {
+        "errors": 0,
+        "warnings": 0
+      }
+    },
+    "market-hook": {
+      "file": "market-hook.glb",
+      "factory": "createMarketHook",
+      "source": "tools/WorkbenchAssets.js",
+      "sourceSha256": "cfb292ac713ced7432224ad81207b2a85a2da1f05141f4a0fe96ff232bc74bb7",
+      "metadata": {
+        "hangPoint": {
+          "x": 0.0075,
+          "y": 0.12499999999999999,
+          "z": 0
+        }
+      },
+      "bounds": {
+        "min": [
+          -0.06049218028783798,
+          0.1007203608751297,
+          -0.32100000005215407
+        ],
+        "max": [
+          0.0982499998062849,
+          0.38850000089406966,
+          0.02437499910593033
+        ]
+      },
+      "meshes": 6,
+      "triangles": 1864,
+      "bytes": 54720,
+      "sha256": "49d8b6c772168b8e02b27c3a4b7bc11cc8e7cbc0a9adf134413847f988fe4307",
       "validation": {
         "errors": 0,
         "warnings": 0

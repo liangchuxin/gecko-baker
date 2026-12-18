@@ -1,4 +1,4 @@
-// One deterministic source for the live models and exported GLB files.
+// Offline source for the whole carrot, cucumber and papaya GLBs.
 // Meters, Y up, length along Z. finishProduce rests each model on y = 0.
 
 function produceMaterial(color, extra = {}) {

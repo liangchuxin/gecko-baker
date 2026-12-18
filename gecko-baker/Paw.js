@@ -93,7 +93,7 @@ class Paw {
       // Food is vertical through the hand. Keep its original scene size and
       // move larger pieces forward just enough to clear the palm surface.
       const palmRadius = 0.065;
-      const anchorDepth = -this.gripPoint.tag.object3D.position.z;
+      const anchorDepth = -this.gripPoint.getZ();
       const clearance = Math.max(
         0,
         palmRadius + asset.dimensions.height / 2 - anchorDepth,

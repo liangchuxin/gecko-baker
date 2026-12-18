@@ -1,10 +1,9 @@
-// Kitchen layout and primitive models, workshopped with Codex on 2026-12-07.
-// Dimensions are in meters. These are visual placeholders; gameplay comes next.
+// Dimensions are in meters.
 const KITCHEN_LAYOUT = {
   room: { width: 11, depth: 10, height: 5.5, centerZ: -0.5 },
   bench: { x: 0, z: -0.65, width: 3.6, depth: 0.95, top: 0.92 },
   pantry: { x: -3.8, z: -4.8, width: 1.8, height: 2.4 },
-  windowHooks: { x: 2.85, y: 2.37, z: -5.18, scale: 0.75 },
+  windowHooks: { x: 2.85, y: 2.37, z: -5.18 },
   views: {
     workbench: {
       x: 0,
@@ -56,7 +55,7 @@ const KITCHEN_LAYOUT = {
 };
 
 // Which ingredient each grab gesture picks up (or puts back) at each view.
-// Views not listed here have nothing to grab.
+// The workbench uses its own changing contents in Preparing.js.
 const GRAB_STATIONS = {
   pantry: { grabLeft: "yogurt", grabRight: "powder" },
   highShelf: { grabLeft: "carrot", grabRight: "papaya", grabBoth: "cucumber" },
@@ -66,8 +65,7 @@ const GRAB_STATIONS = {
 // Keys are model names from ModelAssets.js.
 //   paw:       which paw holds it.
 //   label:     the name shown on screen.
-//   holdModel: false until there is a model for holding it; the paw closes
-//              empty and a "<label> held" message is shown instead.
+//   holdModel: use Paw's standard upright pose. WorkbenchModels scales pantry jars separately.
 const GRABBABLE_INGREDIENTS = {
   yogurt: { paw: "left", label: "yogurt", holdModel: false },
   powder: { paw: "right", label: "cricket powder", holdModel: false },
@@ -374,100 +372,6 @@ function createChoppableIngredients() {
   });
 }
 
-// Separate hooks and food let a future grab detach just the ingredient.
-function createIngredientHook(parent, x) {
-  const T = AFRAME.THREE;
-  const hook = new AFrameP5.Container3D({ x });
-  const group = new T.Group();
-  const shapeScale = KITCHEN_LAYOUT.windowHooks.scale;
-  const material = new T.MeshStandardMaterial({
-    color: "#535a55",
-    metalness: 0.35,
-    roughness: 0.5,
-  });
-  // Follow the reference silhouette: long straight shank, sloping shoulder,
-  // a true circular bowl, and a short outward-facing tip with a wide opening.
-  const wallPlate = new T.Mesh(
-    new T.BoxGeometry(0.05 * shapeScale, 0.06 * shapeScale, 0.012),
-    material,
-  );
-  wallPlate.position.set(0, 0.366, -0.315);
-  group.add(wallPlate);
-  const support = new T.Mesh(
-    new T.CylinderGeometry(0.005, 0.005, 0.31, 10),
-    material,
-  );
-  support.rotation.x = Math.PI / 2;
-  support.position.set(0, 0.366, -0.155);
-  group.add(support);
-  const plate = new T.Mesh(
-    new T.BoxGeometry(0.14 * shapeScale, 0.012, 0.065 * shapeScale),
-    material,
-  );
-  plate.position.set(0, 0.366, 0);
-  group.add(plate);
-  const top = new T.Vector3(0, 0.36, 0);
-  const stem = new T.Vector3(0, 0.22, 0);
-  const tip = new T.Vector3(0.125, 0.11, 0);
-  const startAngle = Math.PI * 0.75;
-  const endAngle = (Math.PI * 23) / 12;
-  const bowl = new T.Curve();
-  bowl.getPoint = function (t, target = new T.Vector3()) {
-    const angle = startAngle + (endAngle - startAngle) * t;
-    return target.set(
-      0.01 + 0.085 * Math.cos(angle),
-      0.105 + 0.085 * Math.sin(angle),
-      0,
-    );
-  };
-  const bowlStart = bowl.getPoint(0);
-  const bowlEnd = bowl.getPoint(1);
-  const tangent = (angle) =>
-    new T.Vector3(-Math.sin(angle), Math.cos(angle), 0);
-  const curve = new T.CurvePath();
-  curve.add(new T.LineCurve3(top, stem));
-  curve.add(
-    new T.CubicBezierCurve3(
-      stem,
-      new T.Vector3(0, 0.204, 0),
-      bowlStart.clone().addScaledVector(tangent(startAngle), -0.02),
-      bowlStart,
-    ),
-  );
-  curve.add(bowl);
-  curve.add(
-    new T.CubicBezierCurve3(
-      bowlEnd,
-      bowlEnd.clone().addScaledVector(tangent(endAngle), 0.02),
-      new T.Vector3(0.11, 0.11, 0),
-      tip,
-    ),
-  );
-  // Scale the silhouette uniformly around its fixed mount, keeping the wire
-  // thickness so the smaller hook feels sturdier relative to the ingredients.
-  const scaledCurve = new T.Curve();
-  scaledCurve.getPoint = function (t, target = new T.Vector3()) {
-    return target
-      .copy(curve.getPoint(t))
-      .sub(top)
-      .multiplyScalar(shapeScale)
-      .add(top);
-  };
-  const bend = new T.Mesh(
-    new T.TubeGeometry(scaledCurve, 80, 0.0045, 10, false),
-    material,
-  );
-  group.add(bend);
-  for (const point of [top, tip]) {
-    const cap = new T.Mesh(new T.SphereGeometry(0.0045, 10, 6), material);
-    cap.position.copy(point).sub(top).multiplyScalar(shapeScale).add(top);
-    group.add(cap);
-  }
-  hook.tag.setObject3D("market-hook", group);
-  parent.addChild(hook);
-  return hook;
-}
-
 function createMashableIngredients() {
   const p = KITCHEN_LAYOUT.windowHooks;
   const fixtures = new AFrameP5.Container3D({ x: p.x, y: p.y, z: p.z });
@@ -481,13 +385,14 @@ function createMashableIngredients() {
   kitchenObjects.worms = [];
   const hooks = [];
   placements.forEach(function (placement, index) {
-    const hook = createIngredientHook(fixtures, placement.x);
+    const hook = createIngredientAsset("market-hook");
+    hook.model.setPosition(placement.x, 0, 0);
+    fixtures.addChild(hook.model);
     const asset = createIngredientAsset(placement.name);
     const anchor = {
-      x: p.x + placement.x + 0.01 * p.scale,
-      // Move with the scaled bowl, preserving clearance for the food.
-      y: p.y + 0.36 + (0.02 - 0.36) * p.scale + 0.02,
-      z: p.z,
+      x: p.x + placement.x + hook.hangPoint.x,
+      y: p.y + hook.hangPoint.y,
+      z: p.z + hook.hangPoint.z,
     };
     const point = asset.hangPoint;
     const scale = placement.scale;
@@ -511,7 +416,7 @@ function createMashableIngredients() {
     kitchenObjects.mashableIngredients.push(item);
     if (placement.name === "banana") kitchenObjects.banana = item;
     else kitchenObjects.worms.push(item);
-    hooks.push({ model: hook, anchor });
+    hooks.push({ model: hook.model, anchor });
   });
   world.add(fixtures);
   kitchenObjects.windowHooks = { model: fixtures, hooks };
@@ -621,24 +526,25 @@ function createWorkbenchObjects() {
     workingPoint: { x: 0, y: 0.06, z: 0 },
   };
 
-  const knife = new AFrameP5.Container3D({
-    x: -1.32,
+  // Each tool pivots at its working end.
+  const knifeHome = {
+    x: -1.495,
     y: surfaceY + 0.072,
-    z: b.z + 0.13,
-    rotationY: -15,
-  });
-  // Knife grip is at local origin; blade extends away along negative Z.
-  kitchenBox(knife, 0, 0, 0, 0.055, 0.04, 0.2, c.darkSage);
-  kitchenBox(knife, 0, 0.002, -0.235, 0.11, 0.012, 0.28, c.metal, {
+    z: b.z + 0.13 - 0.24,
+    rotationY: 0,
+  };
+  const knife = new AFrameP5.Container3D({ ...knifeHome });
+  kitchenBox(knife, 0, 0, 0.24, 0.055, 0.04, 0.2, c.darkSage);
+  kitchenBox(knife, 0, 0.002, 0.005, 0.11, 0.012, 0.28, c.metal, {
     roughness: 0.3,
     metalness: 0.35,
   });
-  kitchenBox(knife, 0, 0, -0.115, 0.08, 0.045, 0.025, c.cream);
+  kitchenBox(knife, 0, 0, 0.125, 0.08, 0.045, 0.025, c.cream);
   world.add(knife);
   kitchenObjects.knife = {
     model: knife,
-    gripPoint: { x: 0, y: 0, z: 0 },
-    workingPoint: { x: 0, y: 0, z: -0.24 },
+    home: knifeHome,
+    gripPoint: { x: 0, y: 0, z: 0.24 },
   };
 
   addKitchenBowl(
@@ -652,18 +558,19 @@ function createWorkbenchObjects() {
   );
   addKitchenBowl("mixingBowl", 1.06, surfaceY, b.z - 0.08, 0.32, 0.21, c.cream);
 
-  const spoon = new AFrameP5.Container3D({
-    x: 0.31,
+  const spoonHome = {
+    x: 0.31 - 0.2 * Math.sin((-12 * Math.PI) / 180),
     y: surfaceY + 0.026,
-    z: b.z + 0.12,
+    z: b.z + 0.12 - 0.2 * Math.cos((-12 * Math.PI) / 180),
     rotationY: -12,
-  });
-  kitchenBox(spoon, 0, 0, 0, 0.036, 0.027, 0.28, c.wood);
+  };
+  const spoon = new AFrameP5.Container3D({ ...spoonHome });
+  kitchenBox(spoon, 0, 0, 0.2, 0.036, 0.027, 0.28, c.wood);
   spoon.addChild(
     new AFrameP5.Sphere({
       x: 0,
       y: 0.003,
-      z: -0.2,
+      z: 0,
       radius: 0.085,
       scaleX: 0.75,
       scaleY: 0.23,
@@ -674,8 +581,8 @@ function createWorkbenchObjects() {
   world.add(spoon);
   kitchenObjects.spoon = {
     model: spoon,
-    gripPoint: { x: 0, y: 0, z: 0.03 },
-    workingPoint: { x: 0, y: 0, z: -0.2 },
+    home: spoonHome,
+    gripPoint: { x: 0, y: 0, z: 0.23 },
   };
 
   const cup = createHollowBowl(0.105, 0.18, c.sage);

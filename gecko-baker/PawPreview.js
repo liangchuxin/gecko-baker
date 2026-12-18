@@ -23,7 +23,7 @@ function showPawIngredientPreview(name) {
     // Food is vertical through the hand. Keep its original scene size and
     // move larger pieces forward just enough to clear the palm surface.
     const palmRadius = 0.065;
-    const anchorDepth = -paw.gripPoint.tag.object3D.position.z;
+    const anchorDepth = -paw.gripPoint.getZ();
     const clearance = Math.max(
       0,
       palmRadius + asset.dimensions.height / 2 - anchorDepth,
@@ -40,6 +40,7 @@ function showPawIngredientPreview(name) {
 
 function setupPawPoseControls() {
   window.addEventListener("keydown", function (event) {
+    if (game.phase !== "playing") return;
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
     if (event.target.matches("input, textarea, select, [contenteditable]"))
       return;

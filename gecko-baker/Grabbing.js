@@ -1,84 +1,104 @@
-// Picking ingredients up and putting them back.
-// The player can hold one ingredient at a time, in total. A held ingredient is
-// a copy in the paw; the kitchen's own item stays where it is.
-// Which ingredient each gesture picks at each view is set in GRAB_STATIONS,
-// and which paw holds it in GRABBABLE_INGREDIENTS (both in kitchen.js).
-
-// The gestures that grab and put back (defined in Gestures.js).
+// Each prepared portion can only be in one place.
 const GRAB_GESTURES = ["grabLeft", "grabRight", "grabBoth"];
+let heldIngredient = "none"; // model key, also used by the gesture readout
+let heldPortion = null;
 
-// Model name of the ingredient being held, or "none".
-let heldIngredient = "none";
-
-// Called by the grabLeft, grabRight and grabBoth gestures.
 function handleGrab(gestureName) {
+  if (!updateRound()) return;
+  if (currentView === "workbench") {
+    useStation(gestureName);
+    return;
+  }
+
   const station = GRAB_STATIONS[currentView];
-  const name = station ? station[gestureName] : undefined;
-  if (!name) {
-    setGestureDebugLine("grab", gestureName + ": nothing to grab here");
-    return;
+  const key = station && station[gestureName];
+  if (!key) return;
+  if (!heldPortion) {
+    pickUpIngredient(key);
+  } else if (heldPortion.state === "raw" && heldIngredient === key) {
+    putBackIngredient(key);
+  } else {
+    showPlayerMessage("Paws full! Return or discard the item first.");
+    setGestureDebugLine("grab", "paws full");
   }
-
-  // The same gesture at the item's own view puts it back.
-  if (heldIngredient === name) {
-    putBackIngredient(name);
-    return;
-  }
-
-  if (heldIngredient !== "none") {
-    showPlayerMessage("Paws full! Replace the item before grabbing another");
-    setGestureDebugLine("grab", gestureName + ": paws full");
-    return;
-  }
-
-  pickUpIngredient(name);
 }
 
-function pickUpIngredient(name) {
-  const info = GRABBABLE_INGREDIENTS[name];
-  pawForSide(info.paw).holdIngredient(info.holdModel ? name : null);
-  heldIngredient = name;
-  setIngredientHeldBy(name, info.paw);
-  // Stand-in until there is a model for holding this ingredient.
-  setPlayerStatus(info.holdModel ? "" : info.label + " held");
-  setGestureDebugLine("grab", "picked up " + name);
+function portionLabel(portion) {
+  const label = GRABBABLE_INGREDIENTS[portion.key].label;
+  return portion.state === "raw" ? label : portion.state + " " + label;
+}
+
+function portionSide(portion) {
+  return portion.state === "raw"
+    ? GRABBABLE_INGREDIENTS[portion.key].paw
+    : "left";
+}
+
+function holdPortion(portion) {
+  const info = GRABBABLE_INGREDIENTS[portion.key];
+  const side = portionSide(portion);
+  const showRaw = portion.state === "raw" && info.holdModel;
+  pawForSide(side).holdIngredient(showRaw ? portion.key : null);
+  heldIngredient = portion.key;
+  heldPortion = portion;
+  setIngredientHeldBy(portion.key, side);
   updateHeldDebug();
+  setPlayerStatus(portionLabel(portion) + " held");
+  setGestureDebugLine("grab", "picked up " + portionLabel(portion));
 }
 
-function putBackIngredient(name) {
-  const info = GRABBABLE_INGREDIENTS[name];
-  pawForSide(info.paw).releaseIngredient();
+function releasePortion() {
+  const portion = heldPortion;
+  if (!portion) return null;
+  pawForSide(portionSide(portion)).releaseIngredient();
+  setIngredientHeldBy(portion.key, "none");
   heldIngredient = "none";
-  setIngredientHeldBy(name, "none");
-  setPlayerStatus("");
-  setGestureDebugLine("grab", "put back " + name);
+  heldPortion = null;
   updateHeldDebug();
+  setPlayerStatus("");
+  return portion;
+}
+
+function pickUpIngredient(key) {
+  if (heldPortion || !GRABBABLE_INGREDIENTS[key]) return;
+  holdPortion({ key, state: "raw" });
+  showPlayerMessage("");
+}
+
+function putBackIngredient(key) {
+  if (heldIngredient !== key || !heldPortion || heldPortion.state !== "raw")
+    return;
+  releasePortion();
+  showPlayerMessage("Returned " + GRABBABLE_INGREDIENTS[key].label);
+  setGestureDebugLine("grab", "put back " + key);
+}
+
+function discardHeld() {
+  if (!updateRound() || !heldPortion) return;
+  const portion = releasePortion();
+  animateWorkbench("discard", portion);
+  showPlayerMessage("Discarded " + portionLabel(portion));
+  setGestureDebugLine("grab", "discarded " + portionLabel(portion));
 }
 
 function pawForSide(side) {
   return side === "left" ? leftPaw : rightPaw;
 }
 
-// The Ingredient object (sketch.js) for a model name, or undefined.
-// Ingredient objects are named by their on-screen label.
 function findIngredient(modelName) {
   const info = GRABBABLE_INGREDIENTS[modelName];
   if (!info) return undefined;
-  return ingredients.find(function (ingredient) {
-    return ingredient.name === info.label;
-  });
+  return ingredients.find((ingredient) => ingredient.name === info.label);
 }
 
-// Keeps the matching Ingredient object in step.
 function setIngredientHeldBy(name, side) {
   const ingredient = findIngredient(name);
   if (ingredient) ingredient.heldBy = side;
 }
 
 function updateHeldDebug() {
-  const info = GRABBABLE_INGREDIENTS[heldIngredient];
-  setGestureDebugLine(
-    "held",
-    info ? heldIngredient + " (" + info.paw + " paw)" : "none",
-  );
+  const text = heldPortion
+    ? portionLabel(heldPortion) + " (" + portionSide(heldPortion) + " paw)"
+    : "none";
+  setGestureDebugLine("held", text);
 }

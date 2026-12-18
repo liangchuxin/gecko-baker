@@ -4,34 +4,80 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#e9e4d5">
-    <title>Sticky Kitchen</title>
+    <title>Gecko Baker</title>
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Irish+Grover&amp;family=Playpen+Sans:wght@500;600&amp;display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=15">
 
+    <!-- Matter.js 0.20.0, local distribution with its MIT license. -->
+    <script src="Matter.js?v=0.20.0"></script>
+    <script src="BowlMix.js?v=3"></script>
+    <script src="BoardChop.js?v=2"></script>
     <script src="https://cdn.jsdelivr.net/npm/p5@2.3.3/lib/p5.min.js"></script>
     <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
     <script src="https://craignyu.github.io/aframep5/libraries/aframep5-v2.4.js"></script>
     <script src="https://unpkg.com/ml5@1/dist/ml5.min.js"></script>
-    <script src="ModelAssets.js"></script>
-    <script src="kitchen.js"></script>
-    <script src="Paw.js"></script>
-    <script src="PawPreview.js"></script>
-    <script src="HandPose.js"></script>
-    <script src="Gestures.js"></script>
-    <script src="Grabbing.js"></script>
-    <script src="Preparing.js"></script>
-    <script src="sketch.js"></script>
-
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Irish+Grover&display=swap" rel="stylesheet">
+    <script src="ModelAssets.js?v=3"></script>
+    <script src="kitchen.js?v=3"></script>
+    <script src="Paw.js?v=2"></script>
+    <script src="PawPreview.js?v=3"></script>
+    <script src="HandPose.js?v=4"></script>
+    <script src="Gestures.js?v=7"></script>
+    <script src="Orders.js?v=3"></script>
+    <script src="Grabbing.js?v=4"></script>
+    <script src="Preparing.js?v=9"></script>
+    <script src="WorkbenchModels.js?v=8"></script>
+    <script src="KitchenControls.js?v=11"></script>
+    <script src="sketch.js?v=14"></script>
 </head>
 <body>
     <a-scene id="VRScene" xr-mode-ui="enabled: false" renderer="antialias: true; colorManagement: true">
         <a-assets id="VRAssets">
         </a-assets>
     </a-scene>
+    <div id="kitchen-ui" hidden>
+        <aside id="tickets" aria-label="Open orders"></aside>
+        <time id="shift-clock" role="timer" aria-label="Time left">3:00</time>
+        <div id="total-score" aria-label="Total score">
+            <svg viewBox="0 0 32 32" aria-hidden="true">
+                <path d="M16 2 20.6 11 30.5 12.5 23.3 19.6 25 29.5 16 24.8 7 29.5 8.7 19.6 1.5 12.5 11.4 11Z"/>
+            </svg>
+            <strong id="score" aria-live="polite">0</strong><span>pts</span>
+        </div>
+        <div id="points-layer" aria-hidden="true"></div>
+        <section id="round-panel" aria-labelledby="round-title">
+            <h1 id="round-title">Gecko Baker</h1>
+            <p id="round-summary"></p>
+            <div class="round-buttons">
+                <button id="round-start"></button>
+                <button id="round-other"></button>
+            </div>
+        </section>
+        <div id="locations">
+            <span id="station-name" hidden></span>
+            <button id="next-view" title="Next view" hidden><span></span> <b>›</b></button>
+            <button id="tutorial-open" hidden>Tutorial</button>
+            <button id="tutorial-exit" hidden>Skip tutorial</button>
+            <button id="guide-toggle" aria-expanded="false" aria-controls="guide" aria-label="Gesture guide" title="Gesture guide">?</button>
+        </div>
+        <section id="guide" aria-labelledby="guide-title" hidden>
+            <h2 id="guide-title">Gesture guide</h2>
+            <div id="gesture-grid"></div>
+        </section>
+        <div id="gesture-hint" role="status" hidden>
+            <div class="hint-label"><strong></strong><span></span></div>
+            <img alt="">
+        </div>
+        <nav id="kitchen-actions" aria-label="Kitchen actions" hidden>
+            <button id="left-slot"><kbd>Z</kbd> <span></span></button>
+            <button id="middle-slot"><kbd>X</kbd> <span></span></button>
+            <button id="right-slot"><kbd>C</kbd> <span></span></button>
+            <button id="prepare"><kbd>↵</kbd> <span></span></button>
+            <button id="discard"><kbd>T</kbd> Discard</button>
+        </nav>
+    </div>
 </body>
 </html>
 

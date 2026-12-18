@@ -1,4 +1,4 @@
-// Run: npm run build:models. The same constructors also run in the browser.
+// Run: npm run build:models. Only exported GLBs are needed at runtime.
 import fs from "node:fs/promises";
 import path from "node:path";
 import vm from "node:vm";
@@ -8,7 +8,8 @@ import * as THREE from "three";
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import validator from "gltf-validator";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const toolsDirectory = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(toolsDirectory, "..");
 const outputDirectory = path.join(root, "assets", "models");
 const definitions = [
   { name: "carrot", source: "ProduceModels.js", factory: "createCarrot" },
@@ -26,6 +27,11 @@ const definitions = [
     source: "IngredientContainers.js",
     factory: "createPowderContainer",
   },
+  ...[
+    "carrot-chopped", "cucumber-chopped", "papaya-chopped",
+    "banana-mashed", "worm-mashed", "yogurt-scooped", "powder-scooped",
+  ].map(name => ({ name, source: "WorkbenchAssets.js", factory: "createPreparedModel" })),
+  { name: "market-hook", source: "WorkbenchAssets.js", factory: "createMarketHook" },
 ];
 
 function sha256(bytes) {
@@ -103,7 +109,7 @@ async function createSourceContext() {
   });
   const sources = {};
   for (const filename of new Set(definitions.map((entry) => entry.source))) {
-    const code = await fs.readFile(path.join(root, filename), "utf8");
+    const code = await fs.readFile(path.join(toolsDirectory, filename), "utf8");
     sources[filename] = sha256(code);
     vm.runInContext(code, context, { filename });
   }
@@ -177,7 +183,7 @@ async function buildModels() {
   // cannot leave an apparently successful but incomplete asset collection.
   const files = [];
   for (const definition of definitions) {
-    const result = vm.runInContext(`${definition.factory}()`, context);
+    const result = context[definition.factory](definition.name);
     const { model, ...metadata } = result;
     const object = model.tag.object3D;
     object.name = definition.name;
@@ -197,7 +203,7 @@ async function buildModels() {
     manifest.models[definition.name] = {
       file: filename,
       factory: definition.factory,
-      source: definition.source,
+      source: "tools/" + definition.source,
       sourceSha256: sources[definition.source],
       metadata: JSON.parse(JSON.stringify(metadata)),
       ...inspection,
@@ -227,7 +233,7 @@ async function checkModels() {
     const entry = manifest.models[definition.name];
     if (!entry || entry.file !== `${definition.name}.glb`)
       throw new Error(`Missing asset: ${definition.name}`);
-    const code = await fs.readFile(path.join(root, definition.source));
+    const code = await fs.readFile(path.join(toolsDirectory, definition.source));
     if (sha256(code) !== entry.sourceSha256) {
       throw new Error(
         `${definition.source} changed; run npm run build:models to update the GLBs.`,

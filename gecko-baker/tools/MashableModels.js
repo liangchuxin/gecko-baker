@@ -1,4 +1,4 @@
-// Deterministic source for the procedural option and exported GLB assets.
+// Offline source for the whole banana and worm GLBs.
 // Meters, Y up, length along Z. The curved silhouettes lie in the XZ plane;
 // rotating a model -90 degrees around X makes it hang from its +Z end.
 
