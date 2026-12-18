@@ -1,37 +1,176 @@
 <!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#e9e4d5">
-    <title>Sticky Kitchen</title>
-    <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="style.css">
-
-    <script src="https://cdn.jsdelivr.net/npm/p5@2.3.3/lib/p5.min.js"></script>
-    <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
-    <script src="https://craignyu.github.io/aframep5/libraries/aframep5-v2.4.js"></script>
-    <script src="https://unpkg.com/ml5@1/dist/ml5.min.js"></script>
-    <script src="ModelAssets.js"></script>
-    <script src="kitchen.js"></script>
-    <script src="Paw.js"></script>
-    <script src="PawPreview.js"></script>
-    <script src="HandPose.js"></script>
-    <script src="Gestures.js"></script>
-    <script src="Grabbing.js"></script>
-    <script src="Preparing.js"></script>
-    <script src="sketch.js"></script>
-
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Irish+Grover&display=swap" rel="stylesheet">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playpen+Sans:wght@100..800&display=swap" rel="stylesheet">
+    
+    <style>
+        body{
+            background-color: #EDE7D4;
+            color: #2B303B;
+            font-family: 'Playpen Sans', Arial, sans-serif;
+        }
+        h1{
+            font-family: 'Irish Grover', Arial, sans-serif;
+            font-size: 40px;
+            margin: 10px;
+            background-color: #4E937A;
+            max-width: fit-content;
+            padding:15px;
+            color: #EDE7D4;
+            border: 5px double #2A5042;
+            border-radius: 12px;
+        }
+        h2{
+            font-family: 'Irish Grover', Arial, sans-serif;
+            font-size: 25px;
+            margin: 10px;
+        }
+        h3{
+            font-family: 'Irish Grover', Arial, sans-serif;
+            font-size: 25px;
+            margin: 10px;
+        }
+        div{
+            margin:15px;
+        }
+        img{
+            width: 200px;
+        }
+        .show-motion{
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 16px;
+            max-width: fit-content;
+            padding: 10px;
+            border-radius: 12px;
+        }
+        img{
+            border-radius: 12px;
+        }
+        .caption-motion{
+            max-width: 300px;
+        }
+        .cycle{
+            background-color: #D5AB77
+        }
+        .select{
+            background-color: #C06C4F;
+        }
+        .prepare{
+            background-color: #809D84;
+        }
+        .play-button{
+            display: inline-block;
+            margin: 10px;
+            padding: 12px 32px;
+            font-family: 'Irish Grover', Arial, sans-serif;
+            font-size: 28px;
+            color: #EDE7D4;
+            background-color: #C06C4F;
+            border: 4px solid #A5563B;
+            border-radius: 12px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+        .play-button:hover{
+            background-color: #A5563B;
+            transform: scale(1.05);
+        }
+        .play-button:active{
+            background-color: #2A5042;
+            transform: scale(0.97);
+        }
+
+    </style>
 </head>
 <body>
-    <a-scene id="VRScene" xr-mode-ui="enabled: false" renderer="antialias: true; colorManagement: true">
-        <a-assets id="VRAssets">
-        </a-assets>
-    </a-scene>
+    <h1>Gecko Baker</h1>
+    <a href="gecko-baker/index.html" class="play-button">Play!</a>
+    <h2>How To Play</h2>
+    <div>Goal: Follow the recipe and make as many dishes as you can before the timer runs out!</div>
+    <ol>
+    <li>Get an ingredient and bring it back to the work station</li>
+    <li>Chop, scoop, or mash it until its ready</li>
+    <li>When all the ingredients have been prepared, mix them together</li>
+    </ol>
+    <h3>Hand Motions</h3>
+    <div>there are three poses for each hand: fist, palm, and point</div>
+    <div>the motion of your hands is also detected: forward and back, up and down, clockwise and counterclockwise</div>
+    <div>make sure both hands are in view, keeping them by your face and chest. Your wrists should also be visible, it may help to remove any bracelets. Make sure your fingers are together rather than spread out when doing the palm pose.</div>
+    <div>below are the motions for each action ↓</div>
+    <div class="show-motion cycle">
+        <div class="caption-motion">
+        <div style="font-weight: bold;">switch to a new viewpoint</div>
+        <div>both hands are fists and move forward</div>
+        </div>
+        <img src="video-instructions/cycle_view.gif">
+    </div>
+
+    <div class="show-motion select">
+        <div class="caption-motion">
+        <div style="font-weight: bold;">grab an ingredient thats on the right</div>
+        <div>left hand is palm, right hand is fist and moves forward</div>
+        </div>
+        <img src="video-instructions/select_right.gif">
+    </div>
+
+    <div class="show-motion select">
+        <div class="caption-motion">
+        <div style="font-weight: bold;">grab an ingredient thats on the left</div>
+        <div>right hand is palm, left hand is fist and moves forward</div>
+        </div>
+        <img src="video-instructions/select_left.gif">
+    </div>
+
+    <div class="show-motion select">
+        <div class="caption-motion">
+        <div style="font-weight: bold;">grab an ingredient thats in the middle</div>
+        <div>left hand is palm, left hand is point and moves forward</div>
+        </div>
+        <img src="video-instructions/select_middle.gif">
+    </div>
+
+    <div class="show-motion prepare">
+        <div class="caption-motion">
+        <div style="font-weight: bold;">chop</div>
+        <div>left hand is palm, right hand is point and moves down</div>
+        </div>
+        <img src="video-instructions/chop.gif">
+    </div>
+
+    <div class="show-motion prepare">
+        <div class="caption-motion">
+        <div style="font-weight: bold;">scoop</div>
+        <div>left hand is palm, right hand is palm and moves down</div>
+        </div>
+        <img src="video-instructions/scoop.gif">
+    </div>
+
+    <div class="show-motion prepare">
+        <div class="caption-motion">
+        <div style="font-weight: bold;">mash</div>
+        <div>left hand is palm, right hand is fist and moves down</div>
+        </div>
+        <img src="video-instructions/mash.gif">
+    </div>
+
+    <div class="show-motion prepare">
+        <div class="caption-motion">
+        <div style="font-weight: bold;">mix</div>
+        <div>left hand is point, right hand is point, both move in a circle (clockwise or counter clockwise)</div>
+        </div>
+        <img src="video-instructions/mix.gif">
+    </div>
+
 </body>
 </html>
-
